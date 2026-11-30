@@ -8,7 +8,7 @@ import type { AssetId } from '@/types/market';
  *  - 'mock': todo simulado.
  * La clave se carga en Vercel como EXPO_PUBLIC_FINNHUB_KEY (se incrusta al compilar).
  */
-export const FINNHUB_KEY = process.env.EXPO_PUBLIC_FINNHUB_KEY ?? '';
+export const FINNHUB_KEY = (process.env.EXPO_PUBLIC_FINNHUB_KEY ?? '').trim();
 export const DATA_MODE: 'live' | 'ws' | 'mock' = FINNHUB_KEY
   ? 'live'
   : process.env.EXPO_PUBLIC_DATA_SOURCE === 'ws'

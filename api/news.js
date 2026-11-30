@@ -80,7 +80,7 @@ async function fetchRss(feed) {
 }
 
 async function fetchGlobal() {
-  const key = process.env.FINNHUB_KEY || process.env.EXPO_PUBLIC_FINNHUB_KEY;
+  const key = (process.env.FINNHUB_KEY || process.env.EXPO_PUBLIC_FINNHUB_KEY || '').trim();
   if (!key) return [];
   try {
     const r = await fetch(`https://finnhub.io/api/v1/news?category=general&token=${encodeURIComponent(key)}`);
