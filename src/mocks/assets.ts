@@ -1,6 +1,6 @@
 /**
  * Datos de ejemplo (NO son cotizaciones reales). Sirven para el simulador y el desarrollo offline.
- * Los ratios de CEDEAR también son ilustrativos: en producción vienen del backend (BYMA publica la tabla).
+ * Ratios de CEDEAR verificados (nov. 2026): AAPL 20, MSFT 30, NVDA 24, MELI 120, KO 5, SPY 60. BYMA los cambia ante splits: revisar.
  */
 import type { AssetMeta, CedearMeta, CountryRisk, FxRate, Quote, USStockMeta } from '@/types/market';
 
@@ -21,7 +21,7 @@ const CEDEARS: (CedearMeta & { vol: number; prevPremium: number })[] = [
   { id: 'CEDEAR:NVDA', ticker: 'NVDA', name: 'NVIDIA Corp.', type: 'CEDEAR', exchange: 'BYMA', currency: 'ARS', underlyingId: 'US:NVDA', ratio: { cedears: 24, shares: 1 }, sector: 'Semiconductores', peRatio: 52.7, dividendYield: 0.03, vol: 1_250_000, prevPremium: 0.002 },
   { id: 'CEDEAR:MELI', ticker: 'MELI', name: 'MercadoLibre Inc.', type: 'CEDEAR', exchange: 'BYMA', currency: 'ARS', underlyingId: 'US:MELI', ratio: { cedears: 120, shares: 1 }, sector: 'Consumo / E-commerce', peRatio: 58.4, dividendYield: null, vol: 96_000, prevPremium: 0.005 },
   { id: 'CEDEAR:KO', ticker: 'KO', name: 'The Coca-Cola Company', type: 'CEDEAR', exchange: 'BYMA', currency: 'ARS', underlyingId: 'US:KO', ratio: { cedears: 5, shares: 1 }, sector: 'Consumo masivo', peRatio: 24.8, dividendYield: 2.9, vol: 150_000, prevPremium: 0.006 },
-  { id: 'CEDEAR:SPY', ticker: 'SPY', name: 'SPDR S&P 500 ETF', type: 'CEDEAR', exchange: 'BYMA', currency: 'ARS', underlyingId: 'US:SPY', ratio: { cedears: 20, shares: 1 }, sector: 'ETF', peRatio: null, dividendYield: 1.2, vol: 330_000, prevPremium: 0.003 },
+  { id: 'CEDEAR:SPY', ticker: 'SPY', name: 'SPDR S&P 500 ETF', type: 'CEDEAR', exchange: 'BYMA', currency: 'ARS', underlyingId: 'US:SPY', ratio: { cedears: 60, shares: 1 }, sector: 'ETF', peRatio: null, dividendYield: 1.2, vol: 330_000, prevPremium: 0.003 },
 ];
 
 // ───────────── Acciones argentinas (BYMA) ─────────────
