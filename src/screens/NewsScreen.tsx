@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { DemoBanner } from '@/components/ui/DemoBanner';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -62,6 +63,7 @@ export function NewsScreen() {
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
+      <DemoBanner />
       <View className="flex-row items-center justify-between px-4 pt-3">
         <Text className="text-2xl font-bold text-text">Último momento</Text>
         <LiveBadge status={{ exchange: 'BYMA', session: 'OPEN', label: 'En vivo', isLive: true }} />

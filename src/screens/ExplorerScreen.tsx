@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { DemoBanner } from '@/components/ui/DemoBanner';
 import { FlatList, Keyboard, SectionList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AssetRow } from '@/components/explorer/AssetRow';
@@ -49,6 +50,7 @@ export function ExplorerScreen() {
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
+      <DemoBanner />
       {/* Header fijo en tiempo real */}
       <FxTickerBar />
       <ConnectionBanner status={connection} />

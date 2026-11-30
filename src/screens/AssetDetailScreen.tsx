@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { DemoBanner } from '@/components/ui/DemoBanner';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -33,6 +34,7 @@ export function AssetDetailScreen({ id }: { id: AssetId }) {
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
+      <DemoBanner />
       {/* Barra superior */}
       <View className="flex-row items-center justify-between px-4 pb-2">
         <Pressable onPress={() => router.back()} hitSlop={12} accessibilityLabel="Volver">

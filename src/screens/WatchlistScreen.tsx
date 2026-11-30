@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { DemoBanner } from '@/components/ui/DemoBanner';
 import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
@@ -69,6 +70,7 @@ export function WatchlistScreen() {
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
+      <DemoBanner />
       <ConnectionBanner status={connection} />
 
       <View className="flex-row items-end justify-between px-4 pt-3">
