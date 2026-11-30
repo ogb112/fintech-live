@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Fintech Live",
+    "slug": "fintech-live",
+    "scheme": "fintechlive",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0A0D14",
+    "plugins": ["expo-router"],
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "Fintech Live",
+      "shortName": "Fintech Live",
+      "themeColor": "#0A0D14",
+      "backgroundColor": "#0A0D14"
+    },
+    "ios": { "supportsTablet": false, "bundleIdentifier": "com.example.fintechlive" },
+    "android": { "package": "com.example.fintechlive" }
+  }
+}

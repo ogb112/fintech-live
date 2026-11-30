@@ -1,0 +1,45 @@
+{
+  "name": "fintech-live",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "web": "expo start --web",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "build:web": "expo export -p web",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "expo": "~58.0.0",
+    "expo-router": "*",
+    "expo-status-bar": "*",
+    "expo-haptics": "*",
+    "expo-constants": "*",
+    "expo-linking": "*",
+    "@expo/vector-icons": "*",
+    "@expo/metro-runtime": "*",
+    "react": "*",
+    "react-dom": "*",
+    "react-native": "*",
+    "react-native-web": "*",
+    "react-native-reanimated": "*",
+    "react-native-worklets": "*",
+    "react-native-gesture-handler": "*",
+    "react-native-safe-area-context": "*",
+    "react-native-screens": "*",
+    "react-native-svg": "*",
+    "@react-native-async-storage/async-storage": "*",
+    "react-native-wagmi-charts": "^2.5.0",
+    "react-native-draggable-flatlist": "^4.0.1",
+    "d3-shape": "^3.2.0",
+    "nativewind": "^4.1.23",
+    "tailwindcss": "^3.4.17",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "typescript": "~5.8.0",
+    "@types/react": "*"
+  }
+}
