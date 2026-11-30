@@ -173,7 +173,9 @@ export interface NewsItem {
   publishedAt: number; // epoch ms → "NUEVO" si < 15 min (ver utils/news.ts)
   region: NewsRegion;
   tickers: AssetId[]; // tocables → navegan al detalle
-  quickTake?: string; // "Resumen rápido" de 2 líneas, generado por IA
+  quickTake?: string; // "Resumen rápido" de 2 líneas
+  summary?: string; // extracto corto de la fuente (noticias reales)
+  lang?: 'es' | 'en';
   sentiment?: Sentiment;
   isBreaking?: boolean;
 }

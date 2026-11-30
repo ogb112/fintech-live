@@ -5,6 +5,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AIInsightCard } from '@/components/asset/AIInsightCard';
 import { AssetHeader } from '@/components/asset/AssetHeader';
+import { RelatedNews } from '@/components/asset/RelatedNews';
 import { StatsGrid } from '@/components/asset/StatsGrid';
 import { LiveChart } from '@/components/chart/LiveChart';
 import { ConnectionBanner } from '@/components/ui/ConnectionBanner';
@@ -56,6 +57,7 @@ export function AssetDetailScreen({ id }: { id: AssetId }) {
           isLive={status.isLive && connection === 'open'}
         />
         <AIInsightCard asset={asset} />
+        <RelatedNews asset={asset} />
         <StatsGrid asset={asset} />
         <Text className="mx-4 mt-6 text-center text-[10px] leading-4 text-muted">
           Datos con fines informativos. Las cotizaciones pueden tener demora según el proveedor.{'\n'}

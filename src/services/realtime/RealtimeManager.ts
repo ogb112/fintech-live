@@ -90,7 +90,7 @@ class RealtimeManager {
         s.setConnection(e.status);
         break;
       case 'news':
-        useNewsStore.getState().upsert([e.item]);
+        if (useNewsStore.getState().source === 'mock') useNewsStore.getState().upsert([e.item]);
         break;
       case 'snapshot':
         this.flush(); // aplica ticks pendientes antes de reemplazar la cotización

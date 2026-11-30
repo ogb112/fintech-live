@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { memo, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import { colors } from '@/config/theme';
 import { loadQuickTake } from '@/services/news/newsService';
 import { useNewsStore } from '@/store/useNewsStore';
@@ -12,9 +12,10 @@ import { TickerChip } from './TickerChip';
 function NewsCardBase({ item, now }: { item: NewsItem; now: number }) {
   const [open, setOpen] = useState(false);
   const qt = useNewsStore((s) => s.quickTakes[item.id]);
+  const simulated = useNewsStore((s) => s.source === 'mock');
   const isNew = isNewsNew(item, now);
 
-  const toggleQuickTake = () => {
+  const toggle = () => {
     if (!open) loadQuickTake(item);
     setOpen((o) => !o);
   };
@@ -23,19 +24,25 @@ function NewsCardBase({ item, now }: { item: NewsItem; now: number }) {
     <Pressable
       onPress={() => Linking.openURL(item.url)}
       accessibilityRole="link"
-      accessibilityHint="Abre la nota completa"
+      accessibilityHint={`Abre la nota completa en ${item.source.name}`}
       className="mx-4 mt-3 rounded-2xl border border-border bg-surface p-4 active:opacity-80"
+      style={isNew ? { borderLeftWidth: 3, borderLeftColor: colors.accent } : undefined}
     >
-      {/* Meta: NUEVO · fuente · hace X min */}
       <View className="flex-row items-center">
         {isNew && (
           <View className="mr-2 rounded bg-accent px-1.5 py-0.5">
             <Text className="text-[10px] font-bold tracking-wider text-white">NUEVO</Text>
           </View>
         )}
-        {item.isBreaking && !isNew && <Ionicons name="flash" size={12} color={colors.warn} style={{ marginRight: 4 }} />}
-        <Text className="text-[11px] font-semibold text-muted">{item.source.name}</Text>
+        <Text className="text-[11px] font-semibold text-text/80">{item.source.name}</Text>
         <Text className="text-[11px] text-muted"> · {formatRelative(item.publishedAt, now)}</Text>
+        {item.lang === 'en' && (
+          <View className="ml-2 rounded border border-border px-1">
+            <Text className="text-[9px] font-semibold text-muted">EN</Text>
+          </View>
+        )}
+        <View className="flex-1" />
+        <Ionicons name="open-outline" size={13} color={colors.muted} />
       </View>
 
       <Text className="mt-2 text-[15px] font-semibold leading-5 text-text" numberOfLines={3}>
@@ -50,15 +57,8 @@ function NewsCardBase({ item, now }: { item: NewsItem; now: number }) {
         </View>
       )}
 
-      {/* Resumen rápido (IA, bajo demanda) */}
-      <Pressable
-        onPress={toggleQuickTake}
-        hitSlop={6}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        className="mt-3 flex-row items-center self-start"
-      >
-        <Ionicons name="sparkles" size={13} color={colors.accent} />
+      <Pressable onPress={toggle} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: open }} className="mt-3 flex-row items-center self-start">
+        <Ionicons name="reader-outline" size={13} color={colors.accent} />
         <Text className="ml-1 text-xs font-semibold text-accent">Resumen rápido</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={13} color={colors.accent} style={{ marginLeft: 2 }} />
       </Pressable>
@@ -67,30 +67,18 @@ function NewsCardBase({ item, now }: { item: NewsItem; now: number }) {
         <View className="mt-2 rounded-xl bg-accent/10 p-3">
           {qt?.status === 'done' ? (
             <>
-              <Text className="text-[13px] leading-5 text-text/90" numberOfLines={3}>
-                {qt.text}
+              <Text className="text-[13px] leading-5 text-text/90">{qt.text}</Text>
+              <Text className="mt-1.5 text-[10px] text-muted">
+                {simulated ? 'Noticia de ejemplo.' : `Extracto de ${item.source.name} + variaciones en vivo de la app.`} No es una recomendación de inversión.
               </Text>
-              <Text className="mt-1 text-[10px] italic text-muted">Generado por IA · no es una recomendación de inversión</Text>
             </>
-          ) : qt?.status === 'error' ? (
-            <Pressable onPress={() => loadQuickTakeRetry(item)}>
-              <Text className="text-xs text-down">No pudimos generar el resumen. Tocá para reintentar.</Text>
-            </Pressable>
           ) : (
-            <ActivityIndicator size="small" color={colors.accent} />
+            <Text className="text-xs text-muted">La fuente no incluye un extracto. Tocá la tarjeta para leer la nota completa.</Text>
           )}
         </View>
       )}
     </Pressable>
   );
-}
-
-/** Reintento: limpia el estado de error para que loadQuickTake vuelva a pedirlo. */
-function loadQuickTakeRetry(item: NewsItem) {
-  const s = useNewsStore.getState();
-  const { [item.id]: _, ...rest } = s.quickTakes;
-  useNewsStore.setState({ quickTakes: rest });
-  loadQuickTake(item);
 }
 
 export const NewsCard = memo(NewsCardBase);

@@ -12,6 +12,7 @@ import { formatRatio } from '@/utils/cedear';
 import { formatCompact, formatMoney, formatNumber, formatPct } from '@/utils/format';
 import { AssetLogo } from '../ui/AssetLogo';
 import { FlashPrice } from '../ui/FlashPrice';
+import { Sparkline } from '../ui/Sparkline';
 
 /**
  * Fila de lista con precio en streaming.
@@ -65,6 +66,10 @@ function AssetRowBase({ id }: { id: AssetId }) {
         <SecondaryLine asset={asset} />
       </View>
 
+      <View className="mr-3">
+        <Sparkline id={id} />
+      </View>
+
       {/* Derecha: precio con destello + variación */}
       <View className="items-end">
         <FlashPrice value={asset.quote.price} currency={asset.currency} fontSize={15} align="right" />
@@ -112,7 +117,7 @@ function CedearDrivers({ asset }: { asset: Cedear }) {
   if (!d) return null;
   return (
     <Text className="mt-0.5 text-[11px] text-muted" style={{ fontVariant: ['tabular-nums'] }}>
-      Acción <Text style={{ color: trendColor(d.underlyingChangePct) }}>{formatPct(d.underlyingChangePct)}</Text>
+      NY <Text style={{ color: trendColor(d.underlyingChangePct) }}>{formatPct(d.underlyingChangePct)}</Text>
       {'  ·  '}CCL <Text style={{ color: trendColor(d.cclChangePct) }}>{formatPct(d.cclChangePct)}</Text>
     </Text>
   );

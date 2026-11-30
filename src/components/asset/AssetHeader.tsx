@@ -8,6 +8,8 @@ import { formatPct, formatSigned, formatTime } from '@/utils/format';
 import { AssetLogo } from '../ui/AssetLogo';
 import { FlashPrice } from '../ui/FlashPrice';
 import { LiveBadge } from '../ui/LiveBadge';
+import { MarketChip } from '../ui/MarketChip';
+import { RangeBar } from './RangeBar';
 
 const TYPE_LABEL = { US_STOCK: 'Acción EE. UU.', AR_STOCK: 'Acción BYMA', CEDEAR: 'CEDEAR' } as const;
 
@@ -55,11 +57,13 @@ export function AssetHeader({ asset }: { asset: Asset }) {
         {asset.type === 'CEDEAR' && asset.derived && (
           <View className="mt-2 flex-row items-center">
             <Text className="mr-2 text-[11px] text-muted">
-              Subyacente US$ {asset.derived.underlyingPriceUSD.toFixed(2)} ({formatPct(asset.derived.underlyingChangePct)}) ·
+              Subyacente US$ {asset.derived.underlyingPriceUSD.toFixed(2)} ({formatPct(asset.derived.underlyingChangePct)})
             </Text>
-            <LiveBadge status={underlyingStatus} compact />
+            <MarketChip name="Wall Street" status={underlyingStatus} />
           </View>
         )}
+
+        <RangeBar quote={quote} currency={asset.currency} />
       </View>
     </View>
   );

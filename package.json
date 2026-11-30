@@ -31,9 +31,7 @@
     "react-native-screens": "*",
     "react-native-svg": "*",
     "@react-native-async-storage/async-storage": "*",
-    "react-native-wagmi-charts": "^2.5.0",
     "react-native-draggable-flatlist": "^4.0.1",
-    "d3-shape": "^3.2.0",
     "nativewind": "^4.1.23",
     "tailwindcss": "^3.4.17",
     "zustand": "^5.0.3"

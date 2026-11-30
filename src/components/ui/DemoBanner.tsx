@@ -13,8 +13,8 @@ export function DemoBanner() {
   if (DATA_MODE === 'ws') return null;
   const text =
     DATA_MODE === 'live'
-      ? 'Real: acciones de EE. UU. (Finnhub), MEP/CCL y riesgo país. CEDEARs: calculados con CCL. Acciones de BYMA, noticias y resúmenes: simulados.'
-      : 'DEMO · Precios, noticias y resúmenes simulados. No son cotizaciones reales.';
+      ? 'Real: EE. UU. (Finnhub), MEP/CCL, riesgo país y noticias. CEDEARs: calculados con CCL. Acciones de BYMA y resumen IA: simulados.'
+      : 'DEMO · Precios y resumen IA simulados (no son cotizaciones reales). Noticias reales de Ámbito e Infobae.';
   return (
     <View
       accessibilityRole="alert"

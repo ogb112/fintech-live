@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/dataMode';
 import { ASSET_BY_ID } from '@/mocks/assets';
 import { INITIAL_NEWS } from '@/mocks/news';
 import { useMarketStore } from '@/store/useMarketStore';
@@ -5,57 +6,55 @@ import { useNewsStore } from '@/store/useNewsStore';
 import type { NewsItem } from '@/types/market';
 import { formatPct } from '@/utils/format';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
+/**
+ * Noticias reales vía /api/news (Ámbito + Infobae para Argentina, Finnhub para Wall Street).
+ * Se consultan cada 60 s; el CDN de Vercel comparte la misma respuesta entre visitantes.
+ * Si el feed no responde, se muestran las noticias de ejemplo y la app lo indica.
+ */
+const POLL_MS = 60_000;
+let timer: ReturnType<typeof setInterval> | null = null;
 
-/** Pull-to-refresh / primera carga. Las noticias nuevas en vivo llegan por el stream (evento 'news'). */
+type FeedResp = { AR: NewsItem[]; GLOBAL: NewsItem[]; updatedAt: number; globalAvailable: boolean };
+
 export async function refreshNews(): Promise<void> {
-  if (API_URL) {
-    const res = await fetch(`${API_URL}/news?limit=50`);
+  const store = useNewsStore.getState();
+  try {
+    const res = await fetch(`${API_BASE}/api/news`);
     if (!res.ok) throw new Error(`News HTTP ${res.status}`);
-    useNewsStore.getState().upsert((await res.json()) as NewsItem[]);
-    return;
+    const data = (await res.json()) as FeedResp;
+    const items = [...(data.AR ?? []), ...(data.GLOBAL ?? [])];
+    if (!items.length) throw new Error('feed vacío');
+    if (store.source !== 'live') useNewsStore.setState({ items: [] }); // descarta ejemplos
+    useNewsStore.getState().upsert(items);
+    store.setFeedMeta({ source: 'live', globalAvailable: !!data.globalAvailable, updatedAt: data.updatedAt ?? Date.now() });
+  } catch {
+    if (useNewsStore.getState().source !== 'live') {
+      store.upsert(INITIAL_NEWS);
+      store.setFeedMeta({ source: 'mock' });
+    }
   }
-  await new Promise((r) => setTimeout(r, 600));
-  useNewsStore.getState().upsert(INITIAL_NEWS);
+}
+
+/** Llamar una vez al iniciar la app. */
+export function startNewsFeed() {
+  if (timer) return;
+  refreshNews();
+  timer = setInterval(refreshNews, POLL_MS);
 }
 
 /**
- * "Resumen rápido": 2 líneas sobre cómo impacta al inversor.
- * Se pide bajo demanda (al tocar el botón) y se cachea: no tiene sentido pagar un LLM por cada noticia del feed.
- * Backend: GET /news/:id/quick-take → usa backend/prompts/news-quicktake.system.md
+ * "Resumen rápido": extracto de la propia fuente + cómo se mueven hoy los activos mencionados.
+ * No usa IA ni inventa texto: lo que se muestra es de la nota original y de los precios de la app.
  */
-export async function loadQuickTake(item: NewsItem): Promise<void> {
-  const { quickTakes, setQuickTake } = useNewsStore.getState();
-  if (item.quickTake) return setQuickTake(item.id, { status: 'done', text: item.quickTake });
-  const current = quickTakes[item.id];
-  if (current?.status === 'loading' || current?.status === 'done') return;
-
-  setQuickTake(item.id, { status: 'loading' });
-  try {
-    let text: string;
-    if (API_URL) {
-      const res = await fetch(`${API_URL}/news/${encodeURIComponent(item.id)}/quick-take`);
-      if (!res.ok) throw new Error();
-      text = ((await res.json()) as { text: string }).text;
-    } else {
-      text = await mockQuickTake(item);
-    }
-    setQuickTake(item.id, { status: 'done', text });
-  } catch {
-    setQuickTake(item.id, { status: 'error' });
-  }
-}
-
-async function mockQuickTake(item: NewsItem): Promise<string> {
-  await new Promise((r) => setTimeout(r, 700));
+export function loadQuickTake(item: NewsItem): void {
+  const { setQuickTake } = useNewsStore.getState();
   const quotes = useMarketStore.getState().quotes;
   const moves = item.tickers
-    .slice(0, 2)
-    .map((id) => (quotes[id] ? `${ASSET_BY_ID[id]?.ticker} ${formatPct(quotes[id].changePct)}` : null))
-    .filter(Boolean)
-    .join(', ');
-  const hasCedear = item.tickers.some((id) => id.startsWith('CEDEAR:'));
-  return `${moves ? `Los activos mencionados se mueven así hoy: ${moves}. ` : ''}${
-    hasCedear ? 'Para tenedores de CEDEARs, el efecto combina el precio en EE. UU. y el CCL.' : 'El impacto directo es sobre las acciones mencionadas y su sector.'
-  } (Resumen de ejemplo.)`;
+    .filter((id) => quotes[id])
+    .slice(0, 3)
+    .map((id) => `${ASSET_BY_ID[id]?.ticker}${id.startsWith('CEDEAR:') ? ' (CEDEAR)' : ''} ${formatPct(quotes[id].changePct)}`)
+    .join(' · ');
+  const base = item.summary || item.quickTake || '';
+  const text = [base, moves ? `Hoy: ${moves}.` : ''].filter(Boolean).join('\n');
+  setQuickTake(item.id, text ? { status: 'done', text } : { status: 'error' });
 }

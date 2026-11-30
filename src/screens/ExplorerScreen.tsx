@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AssetRow } from '@/components/explorer/AssetRow';
 import { CategoryTabs, TABS, type ExplorerTab } from '@/components/explorer/CategoryTabs';
 import { MarketStatusStrip } from '@/components/explorer/MarketStatusStrip';
+import { Movers } from '@/components/explorer/Movers';
 import { SearchBar } from '@/components/explorer/SearchBar';
 import { ConnectionBanner } from '@/components/ui/ConnectionBanner';
 import { FxTickerBar } from '@/components/ui/FxTickerBar';
@@ -87,20 +88,24 @@ export function ExplorerScreen() {
         />
       ) : (
         <>
-          <CategoryTabs
-            value={tab}
-            onChange={(t) => {
-              Keyboard.dismiss();
-              setTab(t);
-            }}
-          />
-          <MarketStatusStrip tab={tab} />
-          <View className="flex-row justify-between px-4 pb-1 pt-3">
-            <Text className="text-[11px] text-muted">Activo</Text>
-            <Text className="text-[11px] text-muted">{COLUMN_HINT[tab]} · Var. diaria</Text>
-          </View>
           <FlatList
-            key={tab} // reinicia scroll y suscripciones al cambiar de pestaña
+            ListHeaderComponent={
+              <>
+                <Movers />
+                <CategoryTabs
+                  value={tab}
+                  onChange={(t) => {
+                    Keyboard.dismiss();
+                    setTab(t);
+                  }}
+                />
+                <MarketStatusStrip tab={tab} />
+                <View className="flex-row justify-between px-4 pb-1 pt-3">
+                  <Text className="text-[11px] text-muted">{tab === 'CEDEAR' ? 'Activo · NY = acción en Wall Street' : 'Activo · mantené presionado para ★'}</Text>
+                  <Text className="text-[11px] text-muted">{COLUMN_HINT[tab]}</Text>
+                </View>
+              </>
+            }
             data={tabData}
             keyExtractor={keyExtractor}
             renderItem={renderItem}
