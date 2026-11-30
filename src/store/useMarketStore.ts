@@ -14,6 +14,8 @@ interface MarketState {
   quotes: Record<AssetId, Quote>;
   intraday: Record<AssetId, ChartPoint[]>;
   lastSeq: Record<AssetId, number>;
+  /** Activos cuya cotización real ya llegó (snapshot de la fuente). */
+  real: Record<AssetId, true>;
   fx: Partial<Record<FxKind, FxRate>>;
   countryRisk: CountryRisk;
   connection: ConnectionStatus;
@@ -34,6 +36,7 @@ export const useMarketStore = create<MarketState>((set) => ({
   quotes: INITIAL_QUOTES,
   intraday: initialIntraday,
   lastSeq: {},
+  real: {},
   fx: { CCL: INITIAL_CCL, MEP: INITIAL_MEP },
   countryRisk: INITIAL_COUNTRY_RISK,
   connection: 'connecting',
@@ -86,6 +89,7 @@ export const useMarketStore = create<MarketState>((set) => ({
         // Sin historial intradiario gratuito: la línea 1D arranca en este momento y crece con cada tick real.
         intraday: { ...s.intraday, [id]: [{ timestamp: t - 1000, value: q.price }, { timestamp: t, value: q.price }] },
         lastSeq: { ...s.lastSeq, [id]: -1 },
+        real: { ...s.real, [id]: true },
       };
     }),
 

@@ -1,4 +1,5 @@
 import { ASSET_BY_ID } from '@/mocks/assets';
+import { useMarketStore } from '@/store/useMarketStore';
 import type { AssetId } from '@/types/market';
 
 /**
@@ -23,11 +24,16 @@ export const API_BASE = typeof window !== 'undefined' && window.location?.origin
 
 export type PriceSource = 'live' | 'calc' | 'sim';
 
-/** De dónde sale el precio de cada activo en el modo actual. */
+/**
+ * De dónde sale el precio de cada activo. Solo se marca como real/calculado si la cotización
+ * real llegó de verdad (store.real); si la clave falla, sigue figurando como simulado.
+ */
 export function priceSource(id: AssetId): PriceSource {
   if (!IS_LIVE) return 'sim';
   const t = ASSET_BY_ID[id]?.type;
-  return t === 'US_STOCK' ? 'live' : t === 'CEDEAR' ? 'calc' : 'sim';
+  if (t === 'AR_STOCK') return 'sim';
+  if (!useMarketStore.getState().real[id]) return 'sim';
+  return t === 'US_STOCK' ? 'live' : 'calc';
 }
 
 export const SOURCE_LABEL: Record<PriceSource, string> = {
