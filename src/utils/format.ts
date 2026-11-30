@@ -16,6 +16,7 @@ export const formatPct = (v: number) => formatSigned(v, '%');
 
 /** Notación compacta manual (Hermes no siempre soporta notation: 'compact'). */
 export function formatCompact(v: number): string {
+  if (!Number.isFinite(v)) return '—';
   const abs = Math.abs(v);
   if (abs >= 1e9) return `${numFmt.format(v / 1e9)} mil M`;
   if (abs >= 1e6) return `${numFmt.format(v / 1e6)} M`;

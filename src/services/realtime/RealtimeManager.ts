@@ -4,7 +4,9 @@ import { ASSET_BY_ID } from '@/mocks/assets';
 import { useMarketStore } from '@/store/useMarketStore';
 import { useNewsStore } from '@/store/useNewsStore';
 import type { AssetId, PriceTick, RealtimeEvent } from '@/types/market';
+import { DATA_MODE } from '@/config/dataMode';
 import { FinnhubWsClient } from './FinnhubWsClient';
+import { LiveRealtimeClient } from './LiveRealtimeClient';
 import { MockRealtimeClient } from './MockRealtimeClient';
 import type { RealtimeClient } from './RealtimeClient';
 
@@ -23,9 +25,13 @@ class RealtimeManager {
   private started = false;
 
   constructor() {
-    const source = process.env.EXPO_PUBLIC_DATA_SOURCE ?? 'mock';
     const wsUrl = process.env.EXPO_PUBLIC_REALTIME_WS_URL;
-    this.client = source === 'ws' && wsUrl ? new FinnhubWsClient(wsUrl) : new MockRealtimeClient();
+    this.client =
+      DATA_MODE === 'live'
+        ? new LiveRealtimeClient()
+        : DATA_MODE === 'ws' && wsUrl
+          ? new FinnhubWsClient(wsUrl)
+          : new MockRealtimeClient();
     this.client.onEvent(this.handle);
   }
 
@@ -85,6 +91,10 @@ class RealtimeManager {
         break;
       case 'news':
         useNewsStore.getState().upsert([e.item]);
+        break;
+      case 'snapshot':
+        this.flush(); // aplica ticks pendientes antes de reemplazar la cotización
+        s.seedQuote(e.assetId, e.quote);
         break;
     }
   };

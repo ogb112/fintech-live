@@ -19,6 +19,8 @@ interface MarketState {
   connection: ConnectionStatus;
 
   applyTicks: (ticks: PriceTick[]) => void;
+  /** Reemplaza la cotización de ejemplo por una real y reinicia el intradiario desde este momento. */
+  seedQuote: (id: AssetId, q: Partial<Quote>) => void;
   setFx: (rate: FxRate) => void;
   setCountryRisk: (v: CountryRisk) => void;
   setConnection: (s: ConnectionStatus) => void;
@@ -69,6 +71,22 @@ export const useMarketStore = create<MarketState>((set) => ({
         intraday[t.assetId] = next.length > REALTIME.MAX_INTRADAY_POINTS ? next.slice(-REALTIME.MAX_INTRADAY_POINTS) : next;
       }
       return { quotes, intraday, lastSeq };
+    }),
+
+  seedQuote: (id, partial) =>
+    set((s) => {
+      const prev = s.quotes[id];
+      if (!prev) return s;
+      const q: Quote = { ...prev, ...partial };
+      q.change = q.price - q.prevClose;
+      q.changePct = q.prevClose ? (q.change / q.prevClose) * 100 : 0;
+      const t = q.lastTickAt || Date.now();
+      return {
+        quotes: { ...s.quotes, [id]: q },
+        // Sin historial intradiario gratuito: la línea 1D arranca en este momento y crece con cada tick real.
+        intraday: { ...s.intraday, [id]: [{ timestamp: t - 1000, value: q.price }, { timestamp: t, value: q.price }] },
+        lastSeq: { ...s.lastSeq, [id]: -1 },
+      };
     }),
 
   setFx: (rate) => set((s) => ({ fx: { ...s.fx, [rate.kind]: rate } })),

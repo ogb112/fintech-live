@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { memo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { colors, trendColor } from '@/config/theme';
+import { IS_LIVE, priceSource } from '@/config/dataMode';
 import { useLiveAsset } from '@/hooks/useLiveAsset';
 import { useIsFavorite, useWatchlistStore } from '@/store/useWatchlistStore';
 import type { Asset, AssetId, Cedear } from '@/types/market';
@@ -48,6 +49,13 @@ function AssetRowBase({ id }: { id: AssetId }) {
           {asset.type === 'CEDEAR' && (
             <View className="ml-1.5 rounded bg-surface2 px-1.5 py-0.5">
               <Text className="text-[10px] font-semibold text-muted">{formatRatio(asset.ratio)}</Text>
+            </View>
+          )}
+          {IS_LIVE && priceSource(id) !== 'live' && (
+            <View className={`ml-1.5 rounded px-1.5 py-0.5 ${priceSource(id) === 'sim' ? 'bg-amber-500/15' : 'bg-violet-500/15'}`}>
+              <Text className={`text-[9px] font-bold ${priceSource(id) === 'sim' ? 'text-amber-400' : 'text-violet-300'}`}>
+                {priceSource(id) === 'sim' ? 'SIMULADO' : 'CALCULADO'}
+              </Text>
             </View>
           )}
         </View>

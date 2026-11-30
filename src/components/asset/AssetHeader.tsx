@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 import { trendColor } from '@/config/theme';
 import { MARKET_HOURS } from '@/config/markets';
+import { priceSource, SOURCE_LABEL } from '@/config/dataMode';
 import { useMarketStatus } from '@/hooks/useMarketStatus';
 import type { Asset } from '@/types/market';
 import { formatPct, formatSigned, formatTime } from '@/utils/format';
@@ -41,6 +42,13 @@ export function AssetHeader({ asset }: { asset: Asset }) {
         </View>
         <Text className="mt-1 text-[11px] text-muted" style={{ fontVariant: ['tabular-nums'] }}>
           Último tick: {formatTime(quote.lastTickAt, tz)} ({asset.exchange === 'BYMA' ? 'hora AR' : 'hora NY'})
+        </Text>
+        <Text
+          className={`mt-1 text-[11px] font-semibold ${
+            priceSource(asset.id) === 'live' ? 'text-sky-300' : priceSource(asset.id) === 'calc' ? 'text-violet-300' : 'text-amber-400'
+          }`}
+        >
+          {SOURCE_LABEL[priceSource(asset.id)]}
         </Text>
 
         {/* Para CEDEARs mostramos también el estado de Wall Street: puede estar en pre-market con BYMA abierto */}

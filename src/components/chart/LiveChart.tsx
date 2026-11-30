@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { CandlestickChart, LineChart } from 'react-native-wagmi-charts';
+import { priceSource } from '@/config/dataMode';
 import { colors } from '@/config/theme';
 import { useIntraday } from '@/hooks/useLiveAsset';
 import { aggregateCandles, getHistory } from '@/services/market/historyService';
@@ -60,7 +61,10 @@ export function LiveChart({ assetId, currency, lastPrice, prevClose, isLive }: P
     return `${currency === 'USD' ? 'US$' : '$'} ${n.toFixed(2)}`;
   };
 
-  const loading = tf !== '1D' && !history;
+  // Con datos reales gratuitos no hay velas históricas (Finnhub las cobra): no se muestran inventadas.
+  const realData = priceSource(assetId) !== 'sim';
+  const noHistory = realData && tf !== '1D';
+  const loading = tf !== '1D' && !history && !noHistory;
   const enoughData = (type === 'line' ? lineData.length : candleData.length) >= 2;
 
   return (
@@ -81,7 +85,11 @@ export function LiveChart({ assetId, currency, lastPrice, prevClose, isLive }: P
       </View>
 
       <View style={{ height: CHART_HEIGHT + 40 }} className="justify-center px-4">
-        {loading || !enoughData ? (
+        {noHistory ? (
+          <Text className="px-6 text-center text-sm text-muted">
+            El historial de {tf} no está disponible con las fuentes gratuitas.{'\n'}Usá 1D para ver el precio real en vivo.
+          </Text>
+        ) : loading || !enoughData ? (
           <ActivityIndicator color={colors.muted} />
         ) : type === 'line' ? (
           <LineChart.Provider data={lineData}>
@@ -123,6 +131,10 @@ export function LiveChart({ assetId, currency, lastPrice, prevClose, isLive }: P
           </CandlestickChart.Provider>
         )}
       </View>
+
+      {realData && tf === '1D' && (
+        <Text className="mt-1 px-4 text-[10px] text-muted">Línea en vivo desde que abriste la app (el intradiario completo requiere un plan pago).</Text>
+      )}
 
       {/* Selector de temporalidad */}
       <View className="mt-3 flex-row justify-between px-4">

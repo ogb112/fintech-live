@@ -104,6 +104,22 @@ Simulador (mock)             ─┴─► RealtimeClient ─► RealtimeManager 
 
 ## 3. Variables de entorno
 
+### Datos reales gratuitos (modo "live")
+Cargá en Vercel → Settings → Environment Variables:
+
+| Variable | Valor |
+|---|---|
+| `EXPO_PUBLIC_FINNHUB_KEY` | Tu clave gratuita de finnhub.io |
+
+Con esa variable la app pasa sola a modo real (hay que volver a desplegar para que se aplique):
+- **Acciones de EE. UU.:** WebSocket de Finnhub (tiempo real) + `/api/quotes` para apertura, máximo, mínimo y cierre anterior.
+- **MEP, CCL y riesgo país:** `/api/fx` (DolarApi.com + ArgentinaDatos), cada 60 s.
+- **CEDEARs:** calculados = acción real × CCL real ÷ ratio.
+- **Acciones de BYMA, noticias y resúmenes IA:** siguen simulados y la app lo indica.
+- Sin historial de velas (en Finnhub es pago): 1D muestra la línea desde que se abrió la app.
+
+### Otras variables
+
 | Variable | Valores | Uso |
 |---|---|---|
 | `EXPO_PUBLIC_DATA_SOURCE` | `mock` / `ws` | Simulador o WebSocket real |

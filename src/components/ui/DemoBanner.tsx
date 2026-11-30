@@ -1,22 +1,28 @@
 import { Text, View } from 'react-native';
+import { DATA_MODE } from '@/config/dataMode';
 
-/** true mientras la app usa el simulador (cualquier fuente distinta de un feed real). */
-export const IS_SIMULATED = process.env.EXPO_PUBLIC_DATA_SOURCE !== 'ws';
+/** Compatibilidad: true mientras TODO es simulado. */
+export const IS_SIMULATED = DATA_MODE === 'mock';
 
 /**
- * Aviso fijo en todas las pantallas: los precios, noticias y resúmenes son simulados.
- * Desaparece solo cuando se configura un feed real (EXPO_PUBLIC_DATA_SOURCE=ws).
+ * Aviso fijo en todas las pantallas sobre el origen de los datos.
+ * - mock: todo simulado.
+ * - live: qué es real, qué es calculado y qué sigue simulado.
  */
 export function DemoBanner() {
-  if (!IS_SIMULATED) return null;
+  if (DATA_MODE === 'ws') return null;
+  const text =
+    DATA_MODE === 'live'
+      ? 'Real: acciones de EE. UU. (Finnhub), MEP/CCL y riesgo país. CEDEARs: calculados con CCL. Acciones de BYMA, noticias y resúmenes: simulados.'
+      : 'DEMO · Precios, noticias y resúmenes simulados. No son cotizaciones reales.';
   return (
     <View
       accessibilityRole="alert"
-      className="flex-row items-center justify-center border-b border-amber-500/30 bg-amber-500/15 px-4 py-1.5"
+      className={`flex-row items-center justify-center border-b px-4 py-1.5 ${
+        DATA_MODE === 'live' ? 'border-sky-500/30 bg-sky-500/10' : 'border-amber-500/30 bg-amber-500/15'
+      }`}
     >
-      <Text className="text-center text-[11px] font-semibold text-amber-400">
-        DEMO · Precios, noticias y resúmenes simulados. No son cotizaciones reales.
-      </Text>
+      <Text className={`text-center text-[11px] font-semibold ${DATA_MODE === 'live' ? 'text-sky-300' : 'text-amber-400'}`}>{text}</Text>
     </View>
   );
 }

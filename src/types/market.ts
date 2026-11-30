@@ -145,7 +145,9 @@ export type RealtimeEvent =
   | { type: 'fx'; rate: FxRate }
   | { type: 'country-risk'; value: CountryRisk }
   | { type: 'status'; status: ConnectionStatus }
-  | { type: 'news'; item: NewsItem };
+  | { type: 'news'; item: NewsItem }
+  /** Cotización completa (apertura, máx., mín., cierre anterior) al conectar: reemplaza los datos de ejemplo. */
+  | { type: 'snapshot'; assetId: AssetId; quote: Partial<Quote> };
 
 // ───────────────────────── Gráficos ─────────────────────────
 export interface ChartPoint {
