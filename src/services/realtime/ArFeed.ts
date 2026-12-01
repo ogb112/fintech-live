@@ -36,7 +36,8 @@ async function poll() {
     const r = await fetch(`${API_BASE}/api/ar-quotes?symbols=${SYMBOLS}`);
     const j = (await r.json()) as { ok: boolean; reason?: string; quotes: Record<string, ArQuote> };
     if (!j.ok) {
-      if (j.reason === 'not_configured') stop(); // sin credenciales: no insistir
+      // Sin credenciales o credenciales rechazadas: no insistir (evita bloquear la cuenta de IOL).
+      if (j.reason === 'not_configured' || j.reason === 'auth_failed') stop();
       if (++fails >= 3) store.setArLive(false);
       return;
     }

@@ -3,7 +3,7 @@
  * Cotizaciones de BYMA (acciones locales y CEDEARs) desde IOL, con mejor compra/venta.
  * Caché de 4 s en el CDN de Vercel: todos los visitantes comparten la misma consulta a IOL.
  */
-const { iolGet, configured } = require('./_iol');
+const { iolGet, configured, isAuthError } = require('./_iol');
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
@@ -58,6 +58,17 @@ module.exports = async (req, res) => {
     .filter((s) => /^[A-Z0-9.]{1,12}$/.test(s))
     .slice(0, 30);
   const term = String((req.query && req.query.term) || process.env.IOL_TERM || 'T1').toUpperCase();
+
+  // Una sola prueba de login antes de consultar todo: si falla, se corta acá.
+  try {
+    await iolGet('/broker/assets/types', { country: 'AR' });
+  } catch (e) {
+    if (isAuthError(e)) {
+      res.setHeader('Cache-Control', 's-maxage=60');
+      res.status(200).json({ ok: false, reason: 'auth_failed', message: e.message, quotes: {} });
+      return;
+    }
+  }
 
   const quotes = {};
   const errors = {};

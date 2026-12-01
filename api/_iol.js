@@ -51,9 +51,13 @@ async function auth(body) {
 }
 
 let pending = null; // login en curso compartido (evita logins duplicados en paralelo)
+// Si IOL rechaza las credenciales, no se reintenta por 15 min: evita bloquear la cuenta por intentos fallidos.
+const AUTH_COOLDOWN_MS = 15 * 60 * 1000;
+let authFailed = null; // { until, message, status }
 
 async function token() {
   if (session && Date.now() < session.exp) return session.access;
+  if (authFailed && Date.now() < authFailed.until) throw new IolError(authFailed.message, authFailed.status);
   if (pending) return pending;
   pending = renew().finally(() => {
     pending = null;
@@ -70,7 +74,12 @@ async function renew() {
     }
   }
   const { username, password } = creds();
-  return auth({ grant_type: 'password', username, password });
+  try {
+    return await auth({ grant_type: 'password', username, password });
+  } catch (e) {
+    if (e.status === 400 || e.status === 401 || e.status === 403) authFailed = { until: Date.now() + AUTH_COOLDOWN_MS, message: e.message, status: e.status };
+    throw e;
+  }
 }
 
 /** GET a un endpoint de datos de mercado (lista blanca). Reintenta 1 vez si el token expiró. */
@@ -99,4 +108,6 @@ async function iolGet(path, query = {}) {
   throw new IolError('No autorizado', 401);
 }
 
-module.exports = { iolGet, configured, IolError };
+const isAuthError = (e) => !!e && /^Login IOL/.test(e.message || '');
+
+module.exports = { iolGet, configured, IolError, isAuthError };
