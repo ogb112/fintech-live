@@ -1,4 +1,5 @@
-import { API_BASE, FINNHUB_KEY } from '@/config/dataMode';
+import { API_BASE } from '@/config/api';
+import { FINNHUB_KEY } from '@/config/dataMode';
 import { REALTIME } from '@/config/markets';
 import { ASSETS, ASSET_BY_ID } from '@/mocks/assets';
 import type { AssetId, CedearMeta, Quote } from '@/types/market';

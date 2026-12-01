@@ -17,20 +17,19 @@ export const DATA_MODE: 'live' | 'ws' | 'mock' = FINNHUB_KEY
     : 'mock';
 export const IS_LIVE = DATA_MODE === 'live';
 
-/** Base de las funciones /api: relativa en la web; absoluta en el celular. */
-export const API_BASE = typeof window !== 'undefined' && window.location?.origin?.startsWith('http')
-  ? ''
-  : process.env.EXPO_PUBLIC_SITE_URL ?? 'https://fintech-live.vercel.app';
+export { API_BASE } from './api';
 
-export type PriceSource = 'live' | 'calc' | 'sim';
+export type PriceSource = 'live' | 'iol' | 'calc' | 'sim';
 
 /**
  * De dónde sale el precio de cada activo. Solo se marca como real/calculado si la cotización
  * real llegó de verdad (store.real); si la clave falla, sigue figurando como simulado.
  */
 export function priceSource(id: AssetId): PriceSource {
-  if (!IS_LIVE) return 'sim';
+  const st = useMarketStore.getState();
   const t = ASSET_BY_ID[id]?.type;
+  if (st.arLive && st.iol[id] && (t === 'AR_STOCK' || t === 'CEDEAR')) return 'iol';
+  if (!IS_LIVE) return 'sim';
   if (t === 'AR_STOCK') return 'sim';
   if (!useMarketStore.getState().real[id]) return 'sim';
   return t === 'US_STOCK' ? 'live' : 'calc';
@@ -38,6 +37,7 @@ export function priceSource(id: AssetId): PriceSource {
 
 export const SOURCE_LABEL: Record<PriceSource, string> = {
   live: 'Precio real · Finnhub',
+  iol: 'Precio real · BYMA (IOL)',
   calc: 'Precio calculado: acción real × CCL real ÷ ratio',
   sim: 'Precio simulado',
 };

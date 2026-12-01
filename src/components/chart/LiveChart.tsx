@@ -3,7 +3,8 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { priceSource } from '@/config/dataMode';
 import { colors } from '@/config/theme';
 import { useIntraday } from '@/hooks/useLiveAsset';
-import { aggregateCandles, getHistory } from '@/services/market/historyService';
+import { aggregateCandles, getHistory, getRealHistory } from '@/services/market/historyService';
+import { ASSET_BY_ID } from '@/mocks/assets';
 import type { AssetId, Candle, ChartType, Currency, Timeframe } from '@/types/market';
 import { formatMoney, formatNumber } from '@/utils/format';
 import { PriceChart, type ScrubPoint } from './PriceChart';
@@ -37,15 +38,27 @@ export function LiveChart({ assetId, currency, lastPrice, prevClose, isLive }: P
   const intraday = useIntraday(assetId) ?? [];
 
   // Con datos reales gratuitos no hay velas históricas (son pagas): no se muestran inventadas.
-  const realData = priceSource(assetId) !== 'sim';
-  const noHistory = realData && tf !== '1D';
+  const src = priceSource(assetId);
+  const realData = src !== 'sim';
+  const [realHistMissing, setRealHistMissing] = useState(false);
+  // IOL tiene historial diario real; Finnhub gratis no: en ese caso se avisa en lugar de inventar.
+  const noHistory = tf !== '1D' && ((realData && src !== 'iol') || (src === 'iol' && realHistMissing));
 
   useEffect(() => {
     setScrub(null);
-    if (tf === '1D' || noHistory) return;
+    setRealHistMissing(false);
+    if (tf === '1D' || (realData && src !== 'iol')) return;
     let alive = true;
     setHistory(null);
-    getHistory(lastPrice, tf).then((c) => alive && setHistory(c));
+    if (src === 'iol') {
+      getRealHistory(ASSET_BY_ID[assetId]?.ticker ?? '', tf).then((c) => {
+        if (!alive) return;
+        if (c) setHistory(c);
+        else setRealHistMissing(true);
+      });
+    } else {
+      getHistory(lastPrice, tf).then((c) => alive && setHistory(c));
+    }
     return () => {
       alive = false;
     };
@@ -104,7 +117,7 @@ export function LiveChart({ assetId, currency, lastPrice, prevClose, isLive }: P
       <View style={{ height: CHART_HEIGHT }} className="mt-2 justify-center px-4">
         {noHistory ? (
           <Text className="px-6 text-center text-sm text-muted">
-            El historial de {tf} no está disponible con las fuentes gratuitas.{'\n'}Usá 1D para ver el precio real en vivo.
+            El historial de {tf} no está disponible para este activo.{'\n'}Usá 1D para ver el precio real en vivo.
           </Text>
         ) : loading || !enough ? (
           <ActivityIndicator color={colors.muted} />
@@ -121,6 +134,7 @@ export function LiveChart({ assetId, currency, lastPrice, prevClose, isLive }: P
         )}
       </View>
 
+      {src === 'iol' && tf !== '1D' && history && <Text className="mt-1 px-4 text-[10px] text-muted">Historial diario real de BYMA (IOL).</Text>}
       {realData && tf === '1D' && (
         <Text className="mt-1 px-4 text-[10px] text-muted">Línea en vivo desde que abriste la app (el intradiario completo requiere un plan pago).</Text>
       )}

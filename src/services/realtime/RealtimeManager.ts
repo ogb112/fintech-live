@@ -6,6 +6,7 @@ import { useNewsStore } from '@/store/useNewsStore';
 import type { AssetId, PriceTick, RealtimeEvent } from '@/types/market';
 import { DATA_MODE } from '@/config/dataMode';
 import { FinnhubWsClient } from './FinnhubWsClient';
+import { startArFeed } from './ArFeed';
 import { LiveRealtimeClient } from './LiveRealtimeClient';
 import { MockRealtimeClient } from './MockRealtimeClient';
 import type { RealtimeClient } from './RealtimeClient';
@@ -17,6 +18,9 @@ import type { RealtimeClient } from './RealtimeClient';
  *  - Batching: acumula ticks y los aplica al store cada FLUSH_INTERVAL_MS.
  *  - Pausa la conexión cuando la app va a background (batería + datos móviles).
  */
+/** Activos que cotizan en BYMA (acciones locales y CEDEARs). */
+const isByma = (id: AssetId) => ASSET_BY_ID[id]?.exchange === 'BYMA';
+
 class RealtimeManager {
   private client: RealtimeClient;
   private refCount = new Map<AssetId, number>();
@@ -38,6 +42,7 @@ class RealtimeManager {
   start() {
     if (this.started) return;
     this.started = true;
+    startArFeed();
     this.client.connect();
     this.flushTimer = setInterval(this.flush, REALTIME.FLUSH_INTERVAL_MS);
     AppState.addEventListener('change', this.onAppState);
@@ -78,6 +83,7 @@ class RealtimeManager {
     const s = useMarketStore.getState();
     switch (e.type) {
       case 'tick':
+        if (s.arLive && isByma(e.tick.assetId)) break; // el feed de IOL manda
         this.buffer.push(e.tick);
         break;
       case 'fx':
@@ -93,6 +99,7 @@ class RealtimeManager {
         if (useNewsStore.getState().source === 'mock') useNewsStore.getState().upsert([e.item]);
         break;
       case 'snapshot':
+        if (s.arLive && isByma(e.assetId)) break;
         this.flush(); // aplica ticks pendientes antes de reemplazar la cotización
         s.seedQuote(e.assetId, e.quote);
         break;

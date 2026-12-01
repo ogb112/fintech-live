@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config/api';
 import type { Candle, ChartPoint, Timeframe } from '@/types/market';
 import { randn, round } from '@/utils/random';
 
@@ -59,4 +60,32 @@ export function aggregateCandles(points: ChartPoint[], bucketMs: number): Candle
     }
   }
   return [...map.values()];
+}
+
+/** Días de historial a pedir por temporalidad (IOL entrega una barra diaria). */
+const TF_DAYS: Record<Exclude<Timeframe, '1D'>, number> = { '1S': 10, '1M': 35, '6M': 190, '1A': 370, '5A': 1830 };
+
+/** Historial diario real de BYMA desde /api/ar-bars (IOL). null si no hay datos. */
+export async function getRealHistory(ticker: string, tf: Exclude<Timeframe, '1D'>): Promise<Candle[] | null> {
+  try {
+    const r = await fetch(`${API_BASE}/api/ar-bars?symbol=${encodeURIComponent(ticker)}&days=${TF_DAYS[tf]}`);
+    const j = (await r.json()) as { ok: boolean; bars: { t: number; o: number; h: number; l: number; c: number; v?: number }[] };
+    if (!j.ok || j.bars.length < 2) return null;
+    let bars = j.bars;
+    if (tf === '1S') bars = bars.slice(-5);
+    // 5 años de barras diarias son ~1.250 puntos: se agrupan por semana para que el gráfico se lea.
+    if (tf === '5A') {
+      const wk = new Map<number, Candle>();
+      for (const b of bars) {
+        const k = Math.floor(b.t / (7 * 86_400_000));
+        const c = wk.get(k);
+        if (!c) wk.set(k, { timestamp: b.t, open: b.o, high: b.h, low: b.l, close: b.c, volume: b.v });
+        else Object.assign(c, { high: Math.max(c.high, b.h), low: Math.min(c.low, b.l), close: b.c });
+      }
+      return [...wk.values()];
+    }
+    return bars.map((b) => ({ timestamp: b.t, open: b.o, high: b.h, low: b.l, close: b.c, volume: b.v }));
+  } catch {
+    return null;
+  }
 }

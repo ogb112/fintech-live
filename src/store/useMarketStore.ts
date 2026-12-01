@@ -16,6 +16,14 @@ interface MarketState {
   lastSeq: Record<AssetId, number>;
   /** Activos cuya cotización real ya llegó (snapshot de la fuente). */
   real: Record<AssetId, true>;
+  /** true cuando el feed de BYMA (IOL) está respondiendo: manda sobre simulados y calculados. */
+  arLive: boolean;
+  /** Activos de BYMA cuya cotización ya vino de IOL. */
+  iol: Record<AssetId, true>;
+  markIol: (id: AssetId) => void;
+  setArLive: (v: boolean) => void;
+  /** Actualiza campos de la cotización (puntas, volumen, máx/mín) sin tocar el intradiario. */
+  patchQuote: (id: AssetId, q: Partial<Quote>) => void;
   fx: Partial<Record<FxKind, FxRate>>;
   countryRisk: CountryRisk;
   connection: ConnectionStatus;
@@ -37,6 +45,19 @@ export const useMarketStore = create<MarketState>((set) => ({
   intraday: initialIntraday,
   lastSeq: {},
   real: {},
+  arLive: false,
+  iol: {},
+  markIol: (id) => set((s) => ({ iol: { ...s.iol, [id]: true } })),
+  setArLive: (arLive) => set({ arLive }),
+  patchQuote: (id, partial) =>
+    set((s) => {
+      const prev = s.quotes[id];
+      if (!prev) return s;
+      const q: Quote = { ...prev, ...partial };
+      q.change = q.price - q.prevClose;
+      q.changePct = q.prevClose ? (q.change / q.prevClose) * 100 : 0;
+      return { quotes: { ...s.quotes, [id]: q } };
+    }),
   fx: { CCL: INITIAL_CCL, MEP: INITIAL_MEP },
   countryRisk: INITIAL_COUNTRY_RISK,
   connection: 'connecting',

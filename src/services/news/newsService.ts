@@ -1,4 +1,4 @@
-import { API_BASE } from '@/config/dataMode';
+import { API_BASE } from '@/config/api';
 import { ASSET_BY_ID } from '@/mocks/assets';
 import { INITIAL_NEWS } from '@/mocks/news';
 import { useMarketStore } from '@/store/useMarketStore';

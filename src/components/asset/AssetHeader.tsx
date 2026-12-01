@@ -47,7 +47,7 @@ export function AssetHeader({ asset }: { asset: Asset }) {
         </Text>
         <Text
           className={`mt-1 text-[11px] font-semibold ${
-            priceSource(asset.id) === 'live' ? 'text-sky-300' : priceSource(asset.id) === 'calc' ? 'text-violet-300' : 'text-amber-400'
+            priceSource(asset.id) === 'live' || priceSource(asset.id) === 'iol' ? 'text-sky-300' : priceSource(asset.id) === 'calc' ? 'text-violet-300' : 'text-amber-400'
           }`}
         >
           {SOURCE_LABEL[priceSource(asset.id)]}

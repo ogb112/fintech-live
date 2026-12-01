@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { colors, trendColor } from '@/config/theme';
 import { IS_LIVE, priceSource } from '@/config/dataMode';
 import { useLiveAsset } from '@/hooks/useLiveAsset';
+import { useMarketStore } from '@/store/useMarketStore';
 import { useIsFavorite, useWatchlistStore } from '@/store/useWatchlistStore';
 import type { Asset, AssetId, Cedear } from '@/types/market';
 import { formatRatio } from '@/utils/cedear';
@@ -23,6 +24,8 @@ import { Sparkline } from '../ui/Sparkline';
 function AssetRowBase({ id }: { id: AssetId }) {
   const asset = useLiveAsset(id);
   const fav = useIsFavorite(id);
+  const arLive = useMarketStore((s) => s.arLive);
+  useMarketStore((s) => s.iol[id]); // re-render cuando llega el precio real de IOL
   const toggleFav = useWatchlistStore((s) => s.toggle);
   if (!asset) return null;
 
@@ -52,7 +55,7 @@ function AssetRowBase({ id }: { id: AssetId }) {
               <Text className="text-[10px] font-semibold text-muted">{formatRatio(asset.ratio)}</Text>
             </View>
           )}
-          {IS_LIVE && priceSource(id) !== 'live' && (
+          {(IS_LIVE || arLive) && (priceSource(id) === 'sim' || priceSource(id) === 'calc') && (
             <View className={`ml-1.5 rounded px-1.5 py-0.5 ${priceSource(id) === 'sim' ? 'bg-amber-500/15' : 'bg-violet-500/15'}`}>
               <Text className={`text-[9px] font-bold ${priceSource(id) === 'sim' ? 'text-amber-400' : 'text-violet-300'}`}>
                 {priceSource(id) === 'sim' ? 'SIMULADO' : 'CALCULADO'}
