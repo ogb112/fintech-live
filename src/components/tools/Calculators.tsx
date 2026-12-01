@@ -10,6 +10,10 @@ import type { AssetId } from '@/types/market';
 import { formatNumber } from '@/utils/format';
 import { AssetPicker, Empty, Field, feeTxt, money, ok, parseNum, pctTxt, Result } from './ui';
 
+/** Usa la punta (compra/venta) solo si está cerca del último precio; fuera de horario suele estar muy lejos. */
+const near = (side: number | null | undefined, last: number | null | undefined) =>
+  side && last && Math.abs(side / last - 1) < 0.02 ? side : last || side || undefined;
+
 const fmtIn = (n: number | undefined) => (n && Number.isFinite(n) ? String(Math.round(n * 100) / 100).replace('.', ',') : '');
 
 /** Precio en vivo del activo (para comprar se usa la mejor punta vendedora si existe). */
@@ -18,7 +22,7 @@ function useLivePrice(id: AssetId | null, side: 'buy' | 'last' = 'last') {
     if (!id) return undefined;
     const q = s.quotes[id];
     if (!q) return undefined;
-    return side === 'buy' && q.ask && q.ask > 0 ? q.ask : q.price;
+    return side === 'buy' ? near(q.ask, q.price) : q.price;
   });
 }
 
@@ -49,7 +53,7 @@ export function BuyCalculator() {
             ['Total a pagar', money(gross + costs, meta.currency)],
             ['Te sobra', money(m - gross - costs, meta.currency)],
           ]}
-          note="Se usa la mejor oferta de venta del momento (si no hay, el último precio). El precio final puede variar."
+          note="Se usa la mejor oferta de venta si está cerca del último precio; si no (por ejemplo con el mercado cerrado), el último precio. El precio final puede variar."
         />
       ) : (
         <Empty text={`No alcanza para 1 unidad: necesitás al menos ${money(unit, meta.currency)}.`} />
@@ -252,8 +256,10 @@ export function MepCalculator() {
         if (!alive) return;
         const a = j?.quotes?.AL30;
         const d = j?.quotes?.AL30D;
-        if (a?.ask || a?.price) setPa(fmtIn(a.ask || a.price));
-        if (d?.bid || d?.price) setPd(fmtIn(d.bid || d.price));
+        const A = near(a?.ask, a?.price);
+        const D = near(d?.bid, d?.price);
+        if (A) setPa(fmtIn(A));
+        if (D) setPd(fmtIn(D));
         setState(a && d ? 'live' : 'manual');
       })
       .catch(() => alive && setState('manual'));
