@@ -6,7 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AssetRow } from '@/components/explorer/AssetRow';
 import { Breadth } from '@/components/explorer/Breadth';
 import { CategoryTabs, TABS, type ExplorerTab } from '@/components/explorer/CategoryTabs';
-import { MarketStatusStrip } from '@/components/explorer/MarketStatusStrip';
 import { Movers } from '@/components/explorer/Movers';
 import { SearchBar } from '@/components/explorer/SearchBar';
 import { ConnectionBanner } from '@/components/ui/ConnectionBanner';
@@ -19,20 +18,14 @@ import { searchAssets } from '@/utils/search';
 
 type SortKey = 'volume' | 'gainers' | 'losers' | 'az';
 const SORTS: { key: SortKey; label: string }[] = [
-  { key: 'volume', label: 'Más operadas' },
-  { key: 'gainers', label: 'Mayor suba' },
-  { key: 'losers', label: 'Mayor baja' },
-  { key: 'az', label: 'A-Z' },
+  { key: 'volume', label: 'Populares' },
+  { key: 'gainers', label: 'Suben más' },
+  { key: 'losers', label: 'Bajan más' },
 ];
 /** Fila especial que hace de barra fija (pestañas + orden + amplitud) dentro de la lista. */
 const CONTROLS = { id: '__controls__' } as const;
 type Item = AssetMeta | typeof CONTROLS;
 
-const COLUMN_HINT: Record<ExplorerTab, string> = {
-  CEDEAR: 'Precio ARS · USD (CCL)',
-  US_STOCK: 'Precio USD',
-  AR_STOCK: 'Precio ARS',
-};
 
 /**
  * Pantalla principal — Explorador de Mercados en Vivo.
@@ -91,7 +84,7 @@ export function ExplorerScreen() {
 
   const renderItem = ({ item }: { item: AssetMeta }) => <AssetRow id={item.id} />;
   const keyExtractor = (a: AssetMeta) => a.id;
-  const Separator = () => <View className="ml-[64px] h-px bg-border" />;
+  const Separator = () => <View className="ml-[70px] h-px bg-border" />;
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-bg">
@@ -140,7 +133,7 @@ export function ExplorerScreen() {
             keyExtractor={(it) => it.id}
             renderItem={({ item }) =>
               item.id === CONTROLS.id ? (
-                <View className="border-b border-border bg-bg pb-2">
+                <View className="border-b border-border bg-bg pb-3">
                   <CategoryTabs
                     value={tab}
                     onChange={(t) => {
@@ -149,12 +142,8 @@ export function ExplorerScreen() {
                       listRef.current?.scrollToOffset({ offset: 0, animated: false });
                     }}
                   />
-                  <View className="flex-row items-center justify-between pr-4">
-                    <MarketStatusStrip tab={tab} />
-                    <Text className="pt-3 text-[11px] text-muted">{tabData.length.toLocaleString('es-AR')} activos</Text>
-                  </View>
                   <Breadth type={tab} />
-                  <View className="flex-row gap-2 px-4 pt-2.5">
+                  <View className="flex-row items-center gap-2 px-4 pt-3">
                     {SORTS.map((o) => {
                       const active = o.key === sort;
                       return (
@@ -166,16 +155,12 @@ export function ExplorerScreen() {
                           }}
                           accessibilityRole="button"
                           accessibilityState={{ selected: active }}
-                          className={`rounded-full border px-3 py-1 ${active ? 'border-accent bg-accent/20' : 'border-border'}`}
+                          className={`rounded-full px-3.5 py-1.5 ${active ? 'bg-text' : 'bg-surface2'}`}
                         >
-                          <Text className={`text-xs font-semibold ${active ? 'text-text' : 'text-muted'}`}>{o.label}</Text>
+                          <Text className={`text-[13px] font-semibold ${active ? 'text-bg' : 'text-muted'}`}>{o.label}</Text>
                         </Pressable>
                       );
                     })}
-                  </View>
-                  <View className="flex-row justify-between px-4 pt-2">
-                    <Text className="text-[10px] text-muted">{tab === 'CEDEAR' ? 'NY = acción en Wall Street' : 'Mantené presionado para ★'}</Text>
-                    <Text className="text-[10px] text-muted">{COLUMN_HINT[tab]}</Text>
                   </View>
                 </View>
               ) : (

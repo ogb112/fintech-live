@@ -6,7 +6,7 @@ import { ASSETS, ASSET_BY_ID } from '@/mocks/assets';
 import { useMarketStore } from '@/store/useMarketStore';
 import type { AssetId } from '@/types/market';
 import { formatMoney, formatPct } from '@/utils/format';
-import { Sparkline } from '../ui/Sparkline';
+import { AssetLogo } from '../ui/AssetLogo';
 
 /**
  * "Destacados del día": 3 mayores subas y 3 mayores bajas (sin repetir ticker).
@@ -37,8 +37,7 @@ export function Movers() {
   return (
     <View>
       <View className="flex-row items-baseline justify-between px-4 pt-4">
-        <Text className="text-[15px] font-bold text-text">Destacados del día</Text>
-        <Text className="text-[11px] text-muted">mayores subas y bajas</Text>
+        <Text className="text-[15px] font-bold text-text">Lo que más se movió hoy</Text>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 10, gap: 10 }}>
         {ids.map((id) => (
@@ -53,24 +52,21 @@ function MoverCard({ id }: { id: AssetId }) {
   const meta = ASSET_BY_ID[id];
   const q = useMarketStore((s) => s.quotes[id]);
   if (!meta || !q) return null;
-  const tag = meta.type === 'CEDEAR' ? 'CEDEAR' : meta.type === 'US_STOCK' ? meta.exchange : 'BYMA';
+  const tag = meta.type === 'CEDEAR' ? 'CEDEAR' : meta.type === 'US_STOCK' ? 'EE. UU.' : 'Argentina';
   return (
     <Pressable
       onPress={() => router.push(`/asset/${encodeURIComponent(id)}`)}
       accessibilityRole="button"
       accessibilityLabel={`${meta.ticker} ${tag}, ${formatPct(q.changePct)}`}
-      className="w-[136px] rounded-2xl border border-border bg-surface p-3 active:opacity-80"
+      className="w-[118px] rounded-2xl bg-surface p-3 active:opacity-80"
     >
-      <Text className="text-sm font-bold text-text">{meta.ticker}</Text>
-      <Text className="text-[10px] text-muted">{tag}</Text>
-      <View className="my-1.5">
-        <Sparkline id={id} width={110} height={34} />
-      </View>
-      <Text className="text-[13px] font-semibold text-text" style={{ fontVariant: ['tabular-nums'] }} numberOfLines={1}>
+      <AssetLogo id={id} ticker={meta.ticker} size={34} />
+      <Text className="mt-2 text-sm font-bold text-text">{meta.ticker}</Text>
+      <Text className="text-[13px] text-muted" style={{ fontVariant: ['tabular-nums'] }} numberOfLines={1}>
         {formatMoney(q.price, meta.currency)}
       </Text>
-      <Text style={{ color: trendColor(q.changePct), fontVariant: ['tabular-nums'] }} className="text-xs font-semibold">
-        {formatPct(q.changePct)}
+      <Text style={{ color: trendColor(q.changePct), fontVariant: ['tabular-nums'] }} className="mt-0.5 text-[15px] font-bold">
+        {q.changePct > 0 ? '▲ ' : '▼ '}{formatPct(Math.abs(q.changePct)).replace('+', '')}
       </Text>
     </Pressable>
   );

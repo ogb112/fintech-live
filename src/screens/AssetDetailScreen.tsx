@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { DemoBanner } from '@/components/ui/DemoBanner';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AIInsightCard } from '@/components/asset/AIInsightCard';
@@ -15,7 +16,9 @@ import { FavoriteButton } from '@/components/ui/FavoriteButton';
 import { colors } from '@/config/theme';
 import { useConnection, useLiveAsset } from '@/hooks/useLiveAsset';
 import { useMarketStatus } from '@/hooks/useMarketStatus';
-import type { AssetId } from '@/types/market';
+import type { Asset, AssetId } from '@/types/market';
+import { formatMoney } from '@/utils/format';
+import { RangeBar } from '@/components/asset/RangeBar';
 
 /**
  * Pantalla de Detalle del Activo.
@@ -58,15 +61,66 @@ export function AssetDetailScreen({ id }: { id: AssetId }) {
           prevClose={asset.quote.prevClose}
           isLive={status.isLive && connection === 'open'}
         />
-        {priceSource(asset.id) === 'iol' && <OrderBook asset={asset} />}
+        <DaySummary asset={asset} />
         <AIInsightCard asset={asset} />
         <RelatedNews asset={asset} />
-        <StatsGrid asset={asset} />
+        <MoreData asset={asset} />
         <Text className="mx-4 mt-6 text-center text-[10px] leading-4 text-muted">
           Datos con fines informativos. Las cotizaciones pueden tener demora según el proveedor.{'\n'}
           Nada de lo que se muestra constituye una recomendación de inversión.
         </Text>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/** Resumen del día en 4 números fáciles de leer. */
+function DaySummary({ asset }: { asset: Asset }) {
+  const q = asset.quote;
+  const items = [
+    { label: 'Abrió en', v: q.open },
+    { label: 'Más alto', v: q.high },
+    { label: 'Más bajo', v: q.low },
+    { label: 'Cerró ayer', v: q.prevClose },
+  ].filter((i) => Number.isFinite(i.v) && i.v > 0);
+  if (!items.length) return null;
+  return (
+    <View className="mx-4 mt-5 flex-row flex-wrap rounded-2xl bg-surface px-1 py-3">
+      {items.map((i) => (
+        <View key={i.label} className="w-1/2 px-3 py-1.5">
+          <Text className="text-[12px] text-muted">{i.label}</Text>
+          <Text className="mt-0.5 text-[15px] font-semibold text-text" style={{ fontVariant: ['tabular-nums'] }} numberOfLines={1}>
+            {formatMoney(i.v, asset.currency)}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Datos para quien quiere profundizar: rango, puntas, libro de órdenes, CCL y ratio. Cerrado por defecto. */
+function MoreData({ asset }: { asset: Asset }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View className="mt-6">
+      <Pressable
+        onPress={() => setOpen((o) => !o)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        className="mx-4 flex-row items-center justify-between rounded-2xl bg-surface px-4 py-3.5 active:opacity-80"
+      >
+        <Text className="text-[15px] font-semibold text-text">{open ? 'Ocultar datos avanzados' : 'Ver datos avanzados'}</Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
+      </Pressable>
+      {open && (
+        <View>
+          <View className="px-4">
+            <RangeBar quote={asset.quote} currency={asset.currency} />
+          </View>
+          {priceSource(asset.id) === 'iol' && <OrderBook asset={asset} />}
+          <StatsGrid asset={asset} />
+        </View>
+      )}
+    </View>
   );
 }

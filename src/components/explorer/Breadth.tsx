@@ -1,12 +1,14 @@
 import { Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { colors } from '@/config/theme';
+import { useMarketStatus } from '@/hooks/useMarketStatus';
 import { ASSETS } from '@/mocks/assets';
 import { useMarketStore } from '@/store/useMarketStore';
 import type { AssetType } from '@/types/market';
 
-/** "Temperatura" del mercado: cuántos activos de la categoría suben, bajan o no cambian hoy (en vivo). */
+/** Una línea: si el mercado está abierto y cuántos activos suben o bajan hoy, con una barra fina. */
 export function Breadth({ type }: { type: AssetType }) {
+  const status = useMarketStatus(type === 'US_STOCK' ? 'NYSE' : 'BYMA');
   const { up, down, flat } = useMarketStore(
     useShallow((s) => {
       let up = 0;
@@ -24,24 +26,26 @@ export function Breadth({ type }: { type: AssetType }) {
     }),
   );
   const total = up + down + flat;
-  if (!total) return null;
-  const pct = (n: number) => Math.round((n / total) * 100);
   return (
-    <View className="px-4 pt-2.5" accessibilityLabel={`${up} suben, ${down} bajan, ${flat} sin cambios`}>
-      <View className="h-1.5 flex-row overflow-hidden rounded-full bg-surface2">
-        <View style={{ flex: up, backgroundColor: colors.up }} />
-        <View style={{ flex: flat, backgroundColor: colors.muted }} />
-        <View style={{ flex: down, backgroundColor: colors.down }} />
+    <View className="px-4 pt-3" accessibilityLabel={`Mercado ${status.isLive ? 'abierto' : 'cerrado'}. Hoy ${up} suben y ${down} bajan`}>
+      <View className="flex-row items-center justify-between">
+        <View className="flex-row items-center">
+          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: status.isLive ? colors.up : colors.muted }} />
+          <Text className="ml-1.5 text-[12px] text-muted">{status.isLive ? 'Mercado abierto' : 'Mercado cerrado'}</Text>
+        </View>
+        {total > 0 && (
+          <Text className="text-[12px] text-muted">
+            Hoy <Text style={{ color: colors.up }}>{up} suben</Text> · <Text style={{ color: colors.down }}>{down} bajan</Text>
+          </Text>
+        )}
       </View>
-      <View className="mt-1 flex-row justify-between">
-        <Text className="text-[10px] font-semibold" style={{ color: colors.up }}>
-          ▲ {up} suben ({pct(up)}%)
-        </Text>
-        {flat > 0 && <Text className="text-[10px] text-muted">{flat} sin cambios</Text>}
-        <Text className="text-[10px] font-semibold" style={{ color: colors.down }}>
-          {down} bajan ({pct(down)}%) ▼
-        </Text>
-      </View>
+      {total > 0 && (
+        <View className="mt-2 h-1 flex-row overflow-hidden rounded-full bg-surface2">
+          <View style={{ flex: up, backgroundColor: colors.up }} />
+          <View style={{ flex: flat }} />
+          <View style={{ flex: down, backgroundColor: colors.down }} />
+        </View>
+      )}
     </View>
   );
 }
