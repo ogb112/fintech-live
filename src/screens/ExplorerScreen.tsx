@@ -10,6 +10,7 @@ import { Movers } from '@/components/explorer/Movers';
 import { SearchBar } from '@/components/explorer/SearchBar';
 import { ConnectionBanner } from '@/components/ui/ConnectionBanner';
 import { FxTickerBar } from '@/components/ui/FxTickerBar';
+import { InstallBanner } from '@/components/ui/InstallBanner';
 import { useConnection } from '@/hooks/useLiveAsset';
 import { ASSETS } from '@/mocks/assets';
 import { useMarketStore } from '@/store/useMarketStore';
@@ -93,6 +94,7 @@ export function ExplorerScreen() {
       <FxTickerBar />
       <ConnectionBanner status={connection} />
 
+      <InstallBanner />
       <View className="px-4 pt-3">
         <Text className="text-2xl font-bold text-text">Mercados</Text>
       </View>
