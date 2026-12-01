@@ -6,7 +6,7 @@ import { useNewsStore } from '@/store/useNewsStore';
 import type { AssetId, PriceTick, RealtimeEvent } from '@/types/market';
 import { DATA_MODE } from '@/config/dataMode';
 import { FinnhubWsClient } from './FinnhubWsClient';
-import { startArFeed } from './ArFeed';
+import { startUniverseFeed } from './UniverseFeed';
 import { LiveRealtimeClient } from './LiveRealtimeClient';
 import { MockRealtimeClient } from './MockRealtimeClient';
 import type { RealtimeClient } from './RealtimeClient';
@@ -42,7 +42,7 @@ class RealtimeManager {
   start() {
     if (this.started) return;
     this.started = true;
-    startArFeed();
+    startUniverseFeed();
     this.client.connect();
     this.flushTimer = setInterval(this.flush, REALTIME.FLUSH_INTERVAL_MS);
     AppState.addEventListener('change', this.onAppState);
@@ -83,7 +83,8 @@ class RealtimeManager {
     const s = useMarketStore.getState();
     switch (e.type) {
       case 'tick':
-        if (s.arLive && isByma(e.tick.assetId)) break; // el feed de IOL manda
+        if (s.arLive && isByma(e.tick.assetId)) break; // el feed de IOL manda en BYMA
+        if (e.tick.source === 'mock' && s.iol[e.tick.assetId]) break; // nunca pisar un precio real con uno simulado
         this.buffer.push(e.tick);
         break;
       case 'fx':

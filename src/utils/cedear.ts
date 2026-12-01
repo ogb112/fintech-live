@@ -1,9 +1,9 @@
 import type { CedearDerived, CedearRatio, Quote } from '@/types/market';
 
 /** Acciones subyacentes que representa 1 CEDEAR. Ratio 20:1 → 0.05 */
-export const sharesPerCedear = (r: CedearRatio) => r.shares / r.cedears;
+export const sharesPerCedear = (r?: CedearRatio) => (r ? r.shares / r.cedears : NaN);
 
-export const formatRatio = (r: CedearRatio) => `${r.cedears}:${r.shares}`;
+export const formatRatio = (r?: CedearRatio) => (r ? `${r.cedears}:${r.shares}` : '—');
 
 /**
  * Fórmulas clave:
@@ -15,7 +15,7 @@ export const formatRatio = (r: CedearRatio) => `${r.cedears}:${r.shares}`;
 export function computeCedearDerived(
   cedearQuote: Quote,
   underlying: Quote,
-  ratio: CedearRatio,
+  ratio: CedearRatio | undefined,
   ccl: { value: number; changePct: number },
 ): CedearDerived {
   const spc = sharesPerCedear(ratio);

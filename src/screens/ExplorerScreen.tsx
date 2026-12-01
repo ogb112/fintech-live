@@ -11,6 +11,7 @@ import { ConnectionBanner } from '@/components/ui/ConnectionBanner';
 import { FxTickerBar } from '@/components/ui/FxTickerBar';
 import { useConnection } from '@/hooks/useLiveAsset';
 import { ASSETS } from '@/mocks/assets';
+import { useMarketStore } from '@/store/useMarketStore';
 import type { AssetMeta } from '@/types/market';
 import { searchAssets } from '@/utils/search';
 
@@ -33,16 +34,17 @@ export function ExplorerScreen() {
   const connection = useConnection();
   const searching = query.trim().length > 0;
 
-  const tabData = useMemo(() => ASSETS.filter((a) => a.type === tab), [tab]);
+  const universeVersion = useMarketStore((s) => s.universeVersion);
+  const tabData = useMemo(() => ASSETS.filter((a) => a.type === tab), [tab, universeVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sections = useMemo(
     () =>
       searching
-        ? TABS.map((t) => ({ key: t.key, title: t.label, data: searchAssets(ASSETS.filter((a) => a.type === t.key), query) })).filter(
+        ? TABS.map((t) => ({ key: t.key, title: t.label, data: searchAssets(ASSETS.filter((a) => a.type === t.key), query).slice(0, 50) })).filter(
             (s) => s.data.length > 0,
           )
         : [],
-    [searching, query],
+    [searching, query, universeVersion], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   const renderItem = ({ item }: { item: AssetMeta }) => <AssetRow id={item.id} />;
@@ -102,7 +104,7 @@ export function ExplorerScreen() {
                 <MarketStatusStrip tab={tab} />
                 <View className="flex-row justify-between px-4 pb-1 pt-3">
                   <Text className="text-[11px] text-muted">{tab === 'CEDEAR' ? 'Activo · NY = acción en Wall Street' : 'Activo · mantené presionado para ★'}</Text>
-                  <Text className="text-[11px] text-muted">{COLUMN_HINT[tab]}</Text>
+                  <Text className="text-[11px] text-muted">{tabData.length.toLocaleString('es-AR')} activos · {COLUMN_HINT[tab]}</Text>
                 </View>
               </>
             }

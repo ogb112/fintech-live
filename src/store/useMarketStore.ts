@@ -22,6 +22,13 @@ interface MarketState {
   iol: Record<AssetId, true>;
   markIol: (id: AssetId) => void;
   setArLive: (v: boolean) => void;
+  /** Sube cada vez que se agregan activos al universo (para re-renderizar listas y búsqueda). */
+  universeVersion: number;
+  /**
+   * Aplica en UNA sola actualización todo lo que llega de IOL (miles de activos):
+   * seeds = primera cotización real · patches = puntas/volumen/máx/mín · ticks = cambios de precio.
+   */
+  applyIolBatch: (b: { seeds: Record<AssetId, Partial<Quote>>; patches: Record<AssetId, Partial<Quote>>; ticks: PriceTick[]; newAssets: boolean }) => void;
   /** Actualiza campos de la cotización (puntas, volumen, máx/mín) sin tocar el intradiario. */
   patchQuote: (id: AssetId, q: Partial<Quote>) => void;
   fx: Partial<Record<FxKind, FxRate>>;
@@ -40,12 +47,50 @@ const initialIntraday = Object.fromEntries(
   Object.entries(INITIAL_QUOTES).map(([id, q]) => [id, seedIntraday(q.prevClose, q.price)]),
 );
 
+const EMPTY_QUOTE: Quote = { price: 0, prevClose: 0, open: 0, high: 0, low: 0, change: 0, changePct: 0, volume: NaN, lastTickAt: 0 };
+
 export const useMarketStore = create<MarketState>((set) => ({
   quotes: INITIAL_QUOTES,
   intraday: initialIntraday,
   lastSeq: {},
   real: {},
   arLive: false,
+  universeVersion: 0,
+  applyIolBatch: ({ seeds, patches, ticks, newAssets }) =>
+    set((s) => {
+      const quotes = { ...s.quotes };
+      const intraday = { ...s.intraday };
+      const iol = { ...s.iol };
+      const real = { ...s.real };
+      const now = Date.now();
+      const withChange = (q: Quote): Quote => {
+        q.change = q.price - q.prevClose;
+        q.changePct = q.prevClose ? (q.change / q.prevClose) * 100 : 0;
+        return q;
+      };
+      for (const id in seeds) {
+        const q = withChange({ ...(quotes[id] ?? EMPTY_QUOTE), ...seeds[id] } as Quote);
+        quotes[id] = q;
+        const t = q.lastTickAt || now;
+        intraday[id] = [
+          { timestamp: t - 1000, value: q.price },
+          { timestamp: t, value: q.price },
+        ];
+        iol[id] = true;
+        real[id] = true;
+      }
+      for (const id in patches) {
+        if (quotes[id]) quotes[id] = withChange({ ...quotes[id], ...patches[id] });
+      }
+      for (const t of ticks) {
+        const prev = quotes[t.assetId];
+        if (!prev) continue;
+        quotes[t.assetId] = withChange({ ...prev, price: t.price, high: Math.max(prev.high, t.price), low: Math.min(prev.low, t.price), lastTickAt: t.timestamp });
+        const series = [...(intraday[t.assetId] ?? []), { timestamp: t.timestamp, value: t.price }];
+        intraday[t.assetId] = series.length > REALTIME.MAX_INTRADAY_POINTS ? series.slice(-REALTIME.MAX_INTRADAY_POINTS) : series;
+      }
+      return { quotes, intraday, iol, real, ...(newAssets && { universeVersion: s.universeVersion + 1 }) };
+    }),
   iol: {},
   markIol: (id) => set((s) => ({ iol: { ...s.iol, [id]: true } })),
   setArLive: (arLive) => set({ arLive }),

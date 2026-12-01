@@ -13,17 +13,20 @@ import { Sparkline } from '../ui/Sparkline';
  * El ORDEN se calcula al montar (para que las tarjetas no salten); los valores se actualizan en vivo.
  */
 export function Movers() {
+  const universeVersion = useMarketStore((s) => s.universeVersion);
   const ids = useMemo(() => {
-    const q = useMarketStore.getState().quotes;
+    const { quotes: q, iol } = useMarketStore.getState();
     const seen = new Set<string>();
+    // Con miles de activos, se ignoran los que casi no operan (si no, ganan rarezas con +80 %).
+    const liquid = (id: AssetId) => !iol[id] || (Number.isFinite(q[id].volume) && q[id].volume >= 5_000 && Math.abs(q[id].changePct) < 30);
     const uniq = [...ASSETS]
-      .filter((a) => q[a.id])
+      .filter((a) => q[a.id] && q[a.id].price > 0 && liquid(a.id))
       .sort((a, b) => Math.abs(q[b.id].changePct) - Math.abs(q[a.id].changePct))
       .filter((a) => (seen.has(a.ticker) ? false : (seen.add(a.ticker), true)))
       .map((a) => a.id)
       .sort((a, b) => q[b].changePct - q[a].changePct);
     return [...uniq.slice(0, 3), ...uniq.slice(-3).reverse()];
-  }, []);
+  }, [universeVersion]);
 
   return (
     <View>

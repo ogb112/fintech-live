@@ -102,7 +102,9 @@ export class MockRealtimeClient extends BaseRealtimeClient {
       if (!meta) continue;
       if (Math.random() > 0.85) continue; // sin operaciones en este intervalo
 
-      const prev = this.prices.get(id)!;
+      const prev = this.prices.get(id);
+      if (prev == null) continue; // activo agregado desde IOL: no tiene precio de ejemplo
+      if (meta.type === 'CEDEAR' && (!meta.ratio || this.prices.get(meta.underlyingId) == null)) continue;
       let next = meta.type === 'CEDEAR' ? this.cedearPrice(meta) : this.walk(prev, ANNUAL_VOL[meta.type]);
 
       next = round(next, meta.currency === 'ARS' && next > 1000 ? 1 : 2);
@@ -133,7 +135,7 @@ export class MockRealtimeClient extends BaseRealtimeClient {
     const p = (this.premium.get(meta.id) ?? 0.004) + randn() * 0.0006; // prima ~0,4 % con ruido
     const bounded = Math.max(-0.02, Math.min(0.02, p));
     this.premium.set(meta.id, bounded);
-    return ((underlying * this.ccl * meta.ratio.shares) / meta.ratio.cedears) * (1 + bounded);
+    return ((underlying * this.ccl * meta.ratio!.shares) / meta.ratio!.cedears) * (1 + bounded);
   }
 
   private emitFx(kind: FxRate['kind'], sell: number, base: number, now: number) {

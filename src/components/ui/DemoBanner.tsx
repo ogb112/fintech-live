@@ -10,7 +10,7 @@ export function DemoBanner() {
   const arLive = useMarketStore((s) => s.arLive);
   if (DATA_MODE === 'ws') return null;
 
-  const real = [IS_LIVE && 'EE. UU. (Finnhub)', arLive && 'BYMA y CEDEARs (IOL)', 'MEP/CCL', 'riesgo país', 'noticias'].filter(Boolean).join(', ');
+  const real = [arLive && 'acciones AR, CEDEARs y EE. UU. (IOL)', IS_LIVE && 'tiempo real de 6 líderes de EE. UU. (Finnhub)', 'MEP/CCL', 'riesgo país', 'noticias'].filter(Boolean).join(', ');
   const notReal = [!arLive && IS_LIVE && 'CEDEARs: calculados con CCL', !arLive && 'acciones de BYMA simuladas', !IS_LIVE && 'EE. UU. simulado', 'resumen IA de ejemplo']
     .filter(Boolean)
     .join(' · ');

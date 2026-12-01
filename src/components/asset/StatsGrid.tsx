@@ -19,7 +19,7 @@ export function StatsGrid({ asset }: { asset: Asset }) {
   const stats: Stat[] = [];
 
   if (asset.type === 'CEDEAR') {
-    stats.push({ label: 'Ratio de conversión', value: formatRatio(asset.ratio), hint: `${asset.ratio.cedears} CEDEARs = ${asset.ratio.shares} acción` });
+    if (asset.ratio) stats.push({ label: 'Ratio de conversión', value: formatRatio(asset.ratio), hint: `${asset.ratio.cedears} CEDEARs = ${asset.ratio.shares} acción` });
     if (asset.derived) {
       const d = asset.derived;
       stats.push(
@@ -31,6 +31,9 @@ export function StatsGrid({ asset }: { asset: Asset }) {
       );
     }
   }
+
+  // Derivados del ratio: si el ratio no se conoce quedan en NaN y no se muestran.
+  for (let i = stats.length - 1; i >= 0; i--) if (/NaN/.test(stats[i].value)) stats.splice(i, 1);
 
   stats.push(
     { label: 'Apertura', value: m(q.open) },

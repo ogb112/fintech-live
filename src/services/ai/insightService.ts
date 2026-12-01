@@ -27,7 +27,7 @@ async function mockInsight(asset: Asset): Promise<AssetInsight> {
   let context: string;
   if (asset.type === 'CEDEAR' && asset.derived) {
     const d = asset.derived;
-    context = `Al ser un CEDEAR, su precio en pesos combina dos cosas: la acción en Wall Street (${formatPct(d.underlyingChangePct)} hoy) y el dólar CCL (${formatPct(d.cclChangePct)}). El CCL implícito del CEDEAR está ${d.premiumPct >= 0 ? 'con una prima' : 'con un descuento'} de ${Math.abs(d.premiumPct).toFixed(2)}% frente al CCL de mercado.`;
+    context = `Al ser un CEDEAR, su precio en pesos combina dos cosas: la acción en Wall Street (${formatPct(d.underlyingChangePct)} hoy) y el dólar CCL (${formatPct(d.cclChangePct)}). ${Number.isFinite(d.premiumPct) ? `El CCL implícito del CEDEAR está ${d.premiumPct >= 0 ? 'con una prima' : 'con un descuento'} de ${Math.abs(d.premiumPct).toFixed(2)}% frente al CCL de mercado.` : ''}`;
   } else if (asset.type === 'AR_STOCK') {
     context = 'Las acciones locales suelen moverse en bloque con el riesgo país y las expectativas sobre tasas y tipo de cambio. El último balance trimestral mostró márgenes estables (dato de ejemplo).';
   } else {

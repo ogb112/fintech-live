@@ -66,9 +66,9 @@ export function aggregateCandles(points: ChartPoint[], bucketMs: number): Candle
 const TF_DAYS: Record<Exclude<Timeframe, '1D'>, number> = { '1S': 10, '1M': 35, '6M': 190, '1A': 370, '5A': 1830 };
 
 /** Historial diario real de BYMA desde /api/ar-bars (IOL). null si no hay datos. */
-export async function getRealHistory(ticker: string, tf: Exclude<Timeframe, '1D'>): Promise<Candle[] | null> {
+export async function getRealHistory(ticker: string, tf: Exclude<Timeframe, '1D'>, market: 'BCBA' | 'NYSE' | 'NASDAQ' = 'BCBA'): Promise<Candle[] | null> {
   try {
-    const r = await fetch(`${API_BASE}/api/ar-bars?symbol=${encodeURIComponent(ticker)}&days=${TF_DAYS[tf]}`);
+    const r = await fetch(`${API_BASE}/api/ar-bars?symbol=${encodeURIComponent(ticker)}&days=${TF_DAYS[tf]}&market=${market}`);
     const j = (await r.json()) as { ok: boolean; bars: { t: number; o: number; h: number; l: number; c: number; v?: number }[] };
     if (!j.ok || j.bars.length < 2) return null;
     let bars = j.bars;

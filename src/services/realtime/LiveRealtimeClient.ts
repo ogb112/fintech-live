@@ -1,7 +1,7 @@
 import { API_BASE } from '@/config/api';
 import { FINNHUB_KEY } from '@/config/dataMode';
 import { REALTIME } from '@/config/markets';
-import { ASSETS, ASSET_BY_ID } from '@/mocks/assets';
+import { ASSETS, ASSET_BY_ID, CORE_US_TICKERS } from '@/mocks/assets';
 import type { AssetId, CedearMeta, Quote } from '@/types/market';
 import { MockRealtimeClient } from './MockRealtimeClient';
 import { BaseRealtimeClient } from './RealtimeClient';
@@ -24,7 +24,8 @@ const FLUSH_MS = 1000; // como máximo 1 actualización por segundo y por símbo
 const FX_POLL_MS = 60_000;
 const QUOTE_POLL_MS = 45_000; // respaldo REST cuando no hay trades (mercado cerrado / WS caído)
 
-const CEDEARS = ASSETS.filter((a): a is CedearMeta => a.type === 'CEDEAR');
+// Solo los CEDEARs con ratio verificado (núcleo); los demás vienen con precio real de IOL.
+const CEDEARS = ASSETS.filter((a): a is CedearMeta & { ratio: NonNullable<CedearMeta['ratio']> } => a.type === 'CEDEAR' && !!a.ratio);
 const sym = (id: AssetId) => (id.startsWith('US:') ? id.slice(3) : null);
 
 export class LiveRealtimeClient extends BaseRealtimeClient {
@@ -81,7 +82,7 @@ export class LiveRealtimeClient extends BaseRealtimeClient {
       if (!m) continue;
       if (m.type === 'AR_STOCK') this.mock.subscribe([id]);
       const s = sym(m.type === 'CEDEAR' ? m.underlyingId : id);
-      if (s && !this.wsSyms.has(s)) {
+      if (s && CORE_US_TICKERS.has(s) && !this.wsSyms.has(s)) {
         this.wsSyms.add(s);
         fresh.push(s);
         this.wsSend('subscribe', s);

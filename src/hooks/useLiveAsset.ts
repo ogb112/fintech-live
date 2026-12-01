@@ -10,6 +10,7 @@ import { computeCedearDerived } from '@/utils/cedear';
  * devuelve meta + cotización en vivo (+ cálculos de CEDEAR recalculados en cada tick).
  */
 export function useLiveAsset(id: AssetId): Asset | undefined {
+  useMarketStore((s) => s.universeVersion); // re-evaluar cuando se suman activos (links directos a un activo nuevo)
   const meta = ASSET_BY_ID[id];
   const underlyingId = meta?.type === 'CEDEAR' ? meta.underlyingId : undefined;
 

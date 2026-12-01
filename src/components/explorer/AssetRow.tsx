@@ -50,7 +50,7 @@ function AssetRowBase({ id }: { id: AssetId }) {
         <View className="flex-row items-center">
           <Text className="text-[15px] font-bold text-text">{asset.ticker}</Text>
           {fav && <Ionicons name="star" size={11} color={colors.warn} style={{ marginLeft: 4 }} />}
-          {asset.type === 'CEDEAR' && (
+          {asset.type === 'CEDEAR' && asset.ratio && (
             <View className="ml-1.5 rounded bg-surface2 px-1.5 py-0.5">
               <Text className="text-[10px] font-semibold text-muted">{formatRatio(asset.ratio)}</Text>
             </View>

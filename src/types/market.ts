@@ -81,7 +81,8 @@ export interface CedearMeta extends AssetMetaBase {
   exchange: 'BYMA';
   currency: 'ARS';
   underlyingId: AssetId; // ej. "US:AAPL"
-  ratio: CedearRatio;
+  /** Ratio de conversión verificado. Puede faltar en CEDEARs agregados dinámicamente (IOL no lo informa). */
+  ratio?: CedearRatio;
 }
 
 export type AssetMeta = USStockMeta | ARStockMeta | CedearMeta;

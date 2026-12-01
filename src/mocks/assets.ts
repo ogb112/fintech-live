@@ -50,6 +50,24 @@ export const ASSETS: AssetMeta[] = [
 
 export const ASSET_BY_ID: Record<string, AssetMeta> = Object.fromEntries(ASSETS.map((a) => [a.id, a]));
 
+/** Acciones de EE. UU. que sigue Finnhub en tiempo real (el plan gratis admite hasta 50 símbolos). */
+export const CORE_US_TICKERS = new Set(US.map((a) => a.ticker));
+
+/**
+ * Suma activos al universo (los que llegan de IOL). No reemplaza los existentes.
+ * Devuelve cuántos se agregaron. Los componentes se enteran por store.universeVersion.
+ */
+export function registerAssets(metas: AssetMeta[]): number {
+  let added = 0;
+  for (const m of metas) {
+    if (ASSET_BY_ID[m.id]) continue;
+    ASSETS.push(m);
+    ASSET_BY_ID[m.id] = m;
+    added++;
+  }
+  return added;
+}
+
 const q = (prevClose: number, price: number, volume: number, spreadPct = 0): Quote => ({
   price,
   prevClose,
@@ -78,7 +96,7 @@ export const INITIAL_QUOTES: Record<string, Quote> = {
   ...Object.fromEntries(
     CEDEARS.map((c) => {
       const u = US.find((x) => x.id === c.underlyingId)!;
-      const k = c.ratio.shares / c.ratio.cedears;
+      const k = c.ratio!.shares / c.ratio!.cedears;
       const price = r1(u.px * ccl * k * 1.004);
       const prev = r1(u.prev * prevCcl * k * (1 + c.prevPremium));
       return [c.id, q(prev, price, c.vol, 0.35)];

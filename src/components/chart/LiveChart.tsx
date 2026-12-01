@@ -51,7 +51,8 @@ export function LiveChart({ assetId, currency, lastPrice, prevClose, isLive }: P
     let alive = true;
     setHistory(null);
     if (src === 'iol') {
-      getRealHistory(ASSET_BY_ID[assetId]?.ticker ?? '', tf).then((c) => {
+      const m = ASSET_BY_ID[assetId];
+      getRealHistory(m?.ticker ?? '', tf, m?.exchange === 'BYMA' || !m ? 'BCBA' : m.exchange).then((c) => {
         if (!alive) return;
         if (c) setHistory(c);
         else setRealHistMissing(true);
@@ -134,7 +135,7 @@ export function LiveChart({ assetId, currency, lastPrice, prevClose, isLive }: P
         )}
       </View>
 
-      {src === 'iol' && tf !== '1D' && history && <Text className="mt-1 px-4 text-[10px] text-muted">Historial diario real de BYMA (IOL).</Text>}
+      {src === 'iol' && tf !== '1D' && history && <Text className="mt-1 px-4 text-[10px] text-muted">Historial diario real (IOL).</Text>}
       {realData && tf === '1D' && (
         <Text className="mt-1 px-4 text-[10px] text-muted">Línea en vivo desde que abriste la app (el intradiario completo requiere un plan pago).</Text>
       )}

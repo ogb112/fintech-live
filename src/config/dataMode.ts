@@ -28,7 +28,7 @@ export type PriceSource = 'live' | 'iol' | 'calc' | 'sim';
 export function priceSource(id: AssetId): PriceSource {
   const st = useMarketStore.getState();
   const t = ASSET_BY_ID[id]?.type;
-  if (st.arLive && st.iol[id] && (t === 'AR_STOCK' || t === 'CEDEAR')) return 'iol';
+  if (st.arLive && st.iol[id]) return 'iol';
   if (!IS_LIVE) return 'sim';
   if (t === 'AR_STOCK') return 'sim';
   if (!useMarketStore.getState().real[id]) return 'sim';
@@ -37,7 +37,7 @@ export function priceSource(id: AssetId): PriceSource {
 
 export const SOURCE_LABEL: Record<PriceSource, string> = {
   live: 'Precio real · Finnhub',
-  iol: 'Precio real · BYMA (IOL)',
+  iol: 'Precio real · IOL',
   calc: 'Precio calculado: acción real × CCL real ÷ ratio',
   sim: 'Precio simulado',
 };
