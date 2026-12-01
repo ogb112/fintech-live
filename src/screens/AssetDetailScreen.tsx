@@ -5,7 +5,9 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AIInsightCard } from '@/components/asset/AIInsightCard';
 import { AssetHeader } from '@/components/asset/AssetHeader';
+import { OrderBook } from '@/components/asset/OrderBook';
 import { RelatedNews } from '@/components/asset/RelatedNews';
+import { priceSource } from '@/config/dataMode';
 import { StatsGrid } from '@/components/asset/StatsGrid';
 import { LiveChart } from '@/components/chart/LiveChart';
 import { ConnectionBanner } from '@/components/ui/ConnectionBanner';
@@ -56,6 +58,7 @@ export function AssetDetailScreen({ id }: { id: AssetId }) {
           prevClose={asset.quote.prevClose}
           isLive={status.isLive && connection === 'open'}
         />
+        {priceSource(asset.id) === 'iol' && <OrderBook asset={asset} />}
         <AIInsightCard asset={asset} />
         <RelatedNews asset={asset} />
         <StatsGrid asset={asset} />

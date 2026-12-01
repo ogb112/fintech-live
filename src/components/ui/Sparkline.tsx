@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { View } from 'react-native';
 import Svg, { Line, Path } from 'react-native-svg';
 import { colors } from '@/config/theme';
 import { useMarketStore } from '@/store/useMarketStore';
@@ -10,7 +11,10 @@ const BUCKETS = 40;
 function SparklineBase({ id, width = 56, height = 28 }: { id: AssetId; width?: number; height?: number }) {
   const series = useMarketStore((s) => s.intraday[id]);
   const prev = useMarketStore((s) => s.quotes[id]?.prevClose);
-  if (!series || series.length < 2 || prev == null) return null;
+  // Con pocos puntos (activo recién cargado o sin operaciones) la línea se vería plana y "rota":
+  // se deja el espacio vacío para que las filas queden alineadas.
+  const enough = !!series && series.length >= 6 && prev != null && new Set(series.slice(-20).map((p) => p.value)).size > 1;
+  if (!enough) return <View style={{ width, height }} />;
 
   const size = series.length / BUCKETS;
   const pts: number[] = [];
@@ -21,7 +25,7 @@ function SparklineBase({ id, width = 56, height = 28 }: { id: AssetId; width?: n
     pts.push(sl.reduce((acc, p) => acc + p.value, 0) / sl.length);
   }
   pts[pts.length - 1] = series[series.length - 1].value;
-  if (pts.length < 2) return null;
+  if (pts.length < 2 || prev == null) return <View style={{ width, height }} />;
 
   const vals = [...pts, prev];
   let lo = Math.min(...vals);
