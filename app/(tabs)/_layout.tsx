@@ -34,6 +34,10 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="tools"
+        options={{ title: 'Herramientas', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'calculator' : 'calculator-outline'} size={size - 2} color={color} /> }}
+      />
+      <Tabs.Screen
         name="watchlist"
         options={{
           title: 'Mi lista',
