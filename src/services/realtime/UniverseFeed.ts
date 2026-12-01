@@ -1,6 +1,5 @@
 import { API_BASE } from '@/config/api';
-import { IS_LIVE } from '@/config/dataMode';
-import { ASSET_BY_ID, CORE_US_TICKERS, registerAssets } from '@/mocks/assets';
+import { ASSET_BY_ID, registerAssets } from '@/mocks/assets';
 import { useMarketStore } from '@/store/useMarketStore';
 import type { AssetId, AssetMeta, PriceTick, Quote } from '@/types/market';
 
@@ -52,8 +51,6 @@ async function poll(kind: Kind) {
 
     for (const row of j.rows) {
       const [sym, , , last, prev, open, high, low, vol, bid, ask, bidSize, askSize] = row;
-      // Los activos núcleo de EE. UU. los maneja Finnhub en tiempo real cuando hay clave.
-      if (kind === 'US' && IS_LIVE && CORE_US_TICKERS.has(sym)) continue;
       const id = idOf(kind, sym);
       const book = { bid: bid ?? undefined, ask: ask ?? undefined, bidSize: bidSize ?? undefined, askSize: askSize ?? undefined };
       if (!s.iol[id]) {

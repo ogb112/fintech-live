@@ -17,8 +17,14 @@ export function Movers() {
   const ids = useMemo(() => {
     const { quotes: q, iol } = useMarketStore.getState();
     const seen = new Set<string>();
-    // Con miles de activos, se ignoran los que casi no operan (si no, ganan rarezas con +80 %).
-    const liquid = (id: AssetId) => !iol[id] || (Number.isFinite(q[id].volume) && q[id].volume >= 5_000 && Math.abs(q[id].changePct) < 30);
+    // Con miles de activos, se ignoran los que casi no operan o valen centavos (si no, ganan rarezas con +30 %).
+    const liquid = (id: AssetId) => {
+      if (!iol[id]) return true;
+      const { price, volume, changePct } = q[id];
+      const ars = ASSET_BY_ID[id]?.currency === 'ARS';
+      const traded = price * (Number.isFinite(volume) ? volume : 0);
+      return traded >= (ars ? 300_000_000 : 50_000_000) && price >= (ars ? 100 : 5) && Math.abs(changePct) < 25;
+    };
     const uniq = [...ASSETS]
       .filter((a) => q[a.id] && q[a.id].price > 0 && liquid(a.id))
       .sort((a, b) => Math.abs(q[b.id].changePct) - Math.abs(q[a.id].changePct))

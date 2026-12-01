@@ -22,7 +22,9 @@ type FxResp = {
 
 const FLUSH_MS = 1000; // como máximo 1 actualización por segundo y por símbolo
 const FX_POLL_MS = 60_000;
-const QUOTE_POLL_MS = 45_000; // respaldo REST cuando no hay trades (mercado cerrado / WS caído)
+const QUOTE_POLL_MS = 15_000; // respaldo REST cuando no hay trades (mercado cerrado / WS caído)
+// El plan gratis de Finnhub admite UNA conexión WebSocket por clave: si otro visitante ya la usa, se rechaza.
+const MAX_WS_ATTEMPTS = 3;
 
 // Solo los CEDEARs con ratio verificado (núcleo); los demás vienen con precio real de IOL.
 const CEDEARS = ASSETS.filter((a): a is CedearMeta & { ratio: NonNullable<CedearMeta['ratio']> } => a.type === 'CEDEAR' && !!a.ratio);
@@ -121,6 +123,12 @@ export class LiveRealtimeClient extends BaseRealtimeClient {
     };
     ws.onclose = () => {
       if (this.closedByUs) return;
+      if (this.attempts >= MAX_WS_ATTEMPTS) {
+        // Sin WebSocket: los precios siguen llegando por /api/quotes (Finnhub) y /api/universe (IOL).
+        this.ws = null;
+        this.emit({ type: 'status', status: 'open' });
+        return;
+      }
       const delay = Math.min(REALTIME.RECONNECT_MAX_MS, REALTIME.RECONNECT_BASE_MS * 2 ** this.attempts++) * (0.5 + Math.random());
       this.emit({ type: 'status', status: 'reconnecting' });
       setTimeout(() => !this.closedByUs && this.openWs(), delay);
