@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AIInsightCard } from '@/components/asset/AIInsightCard';
+import { StockenCard } from '@/components/asset/StockenCard';
 import { AssetHeader } from '@/components/asset/AssetHeader';
 import { OrderBook } from '@/components/asset/OrderBook';
 import { RelatedNews } from '@/components/asset/RelatedNews';
@@ -62,7 +62,7 @@ export function AssetDetailScreen({ id }: { id: AssetId }) {
           isLive={status.isLive && connection === 'open'}
         />
         <DaySummary asset={asset} />
-        <AIInsightCard asset={asset} />
+        <StockenCard asset={asset} />
         <RelatedNews asset={asset} />
         <MoreData asset={asset} />
         <Text className="mx-4 mt-6 text-center text-[10px] leading-4 text-muted">
