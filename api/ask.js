@@ -181,7 +181,7 @@ async function assetContext(a, origin, localPool) {
 async function callGemini(system, messages) {
   const key = GEMINI_KEY();
   if (!key) throw new Error('sin clave');
-  const models = process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash'];
+  const models = process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
   let last;
   for (const model of models) {
     const r = await withTimeout(
@@ -196,8 +196,9 @@ async function callGemini(system, messages) {
       }),
       25000,
     );
-    if (r.status === 404) {
-      last = new Error(`modelo ${model} no disponible`);
+    // 404 = modelo inexistente; 5xx = saturado → se prueba el siguiente modelo. 429 = sin cupo.
+    if (r.status === 404 || r.status >= 500) {
+      last = new Error(`Gemini ${r.status} (${model})`);
       continue;
     }
     if (!r.ok) throw new Error(`Gemini ${r.status}`);
@@ -223,8 +224,8 @@ async function callGroq(system, messages) {
       }),
       25000,
     );
-    if (r.status === 404 || r.status === 400) {
-      last = new Error(`modelo ${model} no disponible (${r.status})`);
+    if (r.status === 404 || r.status === 400 || r.status >= 500) {
+      last = new Error(`Groq ${r.status} (${model})`);
       continue;
     }
     if (!r.ok) throw new Error(`Groq ${r.status}`);
