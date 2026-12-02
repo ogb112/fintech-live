@@ -184,18 +184,25 @@ async function callGemini(system, messages) {
   const models = process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
   let last;
   for (const model of models) {
-    const r = await withTimeout(
+    let r;
+    try {
+      r = await withTimeout(
       fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text }] })),
-          generationConfig: { temperature: 0.15, maxOutputTokens: 2048 },
+          // En 2.5 se apaga el "razonamiento": acá solo resume datos dados, y así responde en pocos segundos.
+          generationConfig: { temperature: 0.15, maxOutputTokens: 2048, ...(/^gemini-2\.5/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
         }),
       }),
-      25000,
+      18000,
     );
+    } catch (e) {
+      last = new Error(`Gemini ${e.message} (${model})`); // demora o corte de red → siguiente modelo
+      continue;
+    }
     // 404 = modelo inexistente; 5xx = saturado → se prueba el siguiente modelo. 429 = sin cupo.
     if (r.status === 404 || r.status >= 500) {
       last = new Error(`Gemini ${r.status} (${model})`);
