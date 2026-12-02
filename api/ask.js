@@ -256,6 +256,8 @@ const numsIn = (s) => (String(s).match(/-?\d+(?:[.,]\d+)*(?:[.,]\d+)?\s?%/g) || 
 const allNums = (s) => (String(s).match(/\d+(?:[.,]\d+)*/g) || []).map((x) => parseFloat(x.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')));
 
 function verify(answer, allowedText, nSources) {
+  // 0. "[2, 3]" → "[2][3]" (cada cita se puede tocar)
+  answer = answer.replace(/\[(\d+(?:\s*[,y]\s*\d+)+)\]/g, (m, g) => g.split(/\s*[,y]\s*/).map((n) => `[${n}]`).join(''));
   // 1. citas a fuentes que no existen → se borran
   let text = answer.replace(/\[(\d+)\]/g, (m, n) => (Number(n) >= 1 && Number(n) <= nSources ? m : ''));
   // 2. porcentajes que no aparecen en los datos ni en las noticias
